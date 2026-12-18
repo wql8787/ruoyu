@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: transparent;
+    color: #1d1d1f;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Crisp VisionOS Translucent Light Glass */
+.liquid-glass-card {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 8px 30px rgba(31, 38, 135, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+/* Smoked Translucent Dark Glass for Hardware Modules (ECG & Warp Gate) */
+.liquid-glass-dark {
+  background: rgba(15, 18, 26, 0.72);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 8px 30px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Crisp, Non-Blurry Hover Interaction (No scale(), No :has() dimming) */
+.bento-card {
+  translate: 0 0;
+  transition:
+    translate 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+@media (hover: hover) {
+  .bento-card.liquid-glass-card:hover {
+    translate: 0 -2px;
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 12px 34px rgba(31, 38, 135, 0.11),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+
+  .bento-card.liquid-glass-dark:hover {
+    translate: 0 -2px;
+    background: rgba(15, 18, 26, 0.8);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      0 12px 34px rgba(15, 23, 42, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* Vinyl continuous rotation without reset on pause */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-disc {
+  animation: vinyl-spin 8s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-disc.is-playing {
+  animation-play-state: running;
+}
+
+/* Sleek Progress Range Slider */
+.glass-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.glass-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(28, 28, 30, 0.88);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  margin-top: -2px;
+}
+
+.glass-range::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(28, 28, 30, 0.88);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
