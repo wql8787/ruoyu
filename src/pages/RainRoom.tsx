@@ -1,0 +1,532 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  CloudRain,
+  Disc3,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  TrainFront,
+} from 'lucide-react';
+import { museumAudio } from '../audio/museumAudio';
+import { useMuseum } from '../context/MuseumContext';
+
+interface RainRoomProps {
+  onBack: () => void;
+}
+
+interface Raindrop {
+  x: number;
+  y: number;
+  r: number;
+  vy: number;
+  vx: number;
+  streak: number;
+}
+
+function formatTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * Exhibit #/rain — Rainy Window Listening Room.
+ * - Full 7-track local .mp3 player.
+ * - Live condensation fog & coalescing raindrops Canvas: cursor/finger wipes fog
+ *   clear to reveal the crisp view beneath, then slowly re-fogs over several seconds.
+ * - Bottom 3-channel ambient mixer (Rain / Vinyl / Distant Rail) that smoothly fades out on leave.
+ */
+export default function RainRoom({ onBack }: RainRoomProps) {
+  const {
+    tracks,
+    currentTrackIndex,
+    currentTrack,
+    isPlaying,
+    currentTime,
+    duration,
+    togglePlay,
+    playTrack,
+    nextTrack,
+    prevTrack,
+    seekTo,
+    muted,
+    toggleMute,
+  } = useMuseum();
+
+  const [rainLevel, setRainLevel] = useState(0.45);
+  const [vinylLevel, setVinylLevel] = useState(0.2);
+  const [trackLevel, setTrackLevel] = useState(0.15);
+
+  const fogCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rainCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wipingRef = useRef(false);
+  const lastWipeRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Sync 3-channel ambient mixer & fade out smoothly on unmount
+  useEffect(() => {
+    museumAudio.setAmbientLevels({
+      rain: rainLevel,
+      vinyl: vinylLevel,
+      track: trackLevel,
+    });
+  }, [rainLevel, vinylLevel, trackLevel]);
+
+  useEffect(() => {
+    return () => {
+      museumAudio.fadeOutAmbient(0.75);
+    };
+  }, []);
+
+  // Condensation fog + falling raindrops dual-layer Canvas
+  useEffect(() => {
+    const fogCanvas = fogCanvasRef.current;
+    const rainCanvas = rainCanvasRef.current;
+    if (!fogCanvas || !rainCanvas) return;
+    const fogCtx = fogCanvas.getContext('2d');
+    const rainCtx = rainCanvas.getContext('2d');
+    if (!fogCtx || !rainCtx) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = 1000;
+    let height = 700;
+    let dpr = 1;
+    let rafId = 0;
+
+    const drops: Raindrop[] = [];
+    const DROP_COUNT = 54;
+
+    const seedDrops = () => {
+      drops.length = 0;
+      for (let i = 0; i < DROP_COUNT; i++) {
+        const r = 1.6 + Math.random() * 3.2;
+        drops.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r,
+          vy: 0.35 + r * 0.28 + Math.random() * 0.45,
+          vx: (Math.random() - 0.5) * 0.14,
+          streak: 6 + r * 4,
+        });
+      }
+    };
+
+    const fillInitialFog = () => {
+      fogCtx.globalCompositeOperation = 'source-over';
+      fogCtx.fillStyle = 'rgba(214, 224, 228, 0.52)';
+      fogCtx.fillRect(0, 0, width, height);
+    };
+
+    const resize = () => {
+      const rect = rainCanvas.getBoundingClientRect();
+      width = Math.max(200, rect.width);
+      height = Math.max(200, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      fogCanvas.width = Math.round(width * dpr);
+      fogCanvas.height = Math.round(height * dpr);
+      fogCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      rainCanvas.width = Math.round(width * dpr);
+      rainCanvas.height = Math.round(height * dpr);
+      rainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fillInitialFog();
+      seedDrops();
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(rainCanvas);
+
+    let frame = 0;
+    const render = () => {
+      frame += 1;
+
+      // Slowly re-condense mist back onto wiped regions every few frames
+      if (!prefersReduced && frame % 3 === 0) {
+        fogCtx.globalCompositeOperation = 'source-over';
+        fogCtx.fillStyle = 'rgba(206, 218, 224, 0.0095)';
+        fogCtx.fillRect(0, 0, width, height);
+      }
+
+      rainCtx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i];
+        if (!prefersReduced) {
+          // Slight natural stick-slip gravity wobble
+          const wobble = Math.sin(d.y * 0.03 + i) * 0.12;
+          d.y += d.vy;
+          d.x += d.vx + wobble;
+
+          // Subtle raindrop coalescence with nearby drops
+          if (i % 3 === 0) {
+            for (let j = i + 1; j < drops.length; j++) {
+              const other = drops[j];
+              const dx = d.x - other.x;
+              const dy = d.y - other.y;
+              if (dx * dx + dy * dy < (d.r + other.r) * (d.r + other.r)) {
+                d.r = Math.min(5.2, Math.hypot(d.r, other.r * 0.55));
+                d.vy = Math.min(3.4, d.vy + 0.35);
+                other.y = -12;
+                other.x = Math.random() * width;
+                other.r = 1.6 + Math.random() * 2.4;
+                other.vy = 0.4 + other.r * 0.25;
+              }
+            }
+          }
+
+          // Carve delicate soft clear trail through condensation fog for larger sliding drops
+          if (d.r > 3.6 && frame % 3 === 0) {
+            fogCtx.save();
+            fogCtx.globalCompositeOperation = 'destination-out';
+            const g = fogCtx.createRadialGradient(d.x, d.y, 0.5, d.x, d.y, d.r * 1.4);
+            g.addColorStop(0, 'rgba(0,0,0,0.09)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            fogCtx.fillStyle = g;
+            fogCtx.beginPath();
+            fogCtx.arc(d.x, d.y, d.r * 1.4, 0, Math.PI * 2);
+            fogCtx.fill();
+            fogCtx.restore();
+          }
+
+          if (d.y > height + 16) {
+            d.y = -10 - Math.random() * 60;
+            d.x = Math.random() * width;
+            d.r = 1.6 + Math.random() * 2.8;
+            d.vy = 0.35 + d.r * 0.28 + Math.random() * 0.45;
+          }
+        }
+
+        // Draw whisper-thin refractive wet trail & glass raindrop bead
+        const trailGrad = rainCtx.createLinearGradient(d.x, d.y - d.streak * 1.25, d.x, d.y);
+        trailGrad.addColorStop(0, 'rgba(240, 248, 255, 0)');
+        trailGrad.addColorStop(1, 'rgba(240, 248, 255, 0.24)');
+        rainCtx.strokeStyle = trailGrad;
+        rainCtx.lineWidth = Math.max(0.7, d.r * 0.42);
+        rainCtx.beginPath();
+        rainCtx.moveTo(d.x, d.y - d.streak * 1.25);
+        rainCtx.lineTo(d.x, d.y);
+        rainCtx.stroke();
+
+        // Droplet body with soft luminous rim + specular highlight
+        rainCtx.fillStyle = 'rgba(235, 245, 252, 0.22)';
+        rainCtx.beginPath();
+        rainCtx.ellipse(d.x, d.y, d.r * 0.82, d.r * 1.08, 0, 0, Math.PI * 2);
+        rainCtx.fill();
+        rainCtx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        rainCtx.lineWidth = 0.6;
+        rainCtx.stroke();
+
+        rainCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        rainCtx.beginPath();
+        rainCtx.arc(d.x - d.r * 0.22, d.y - d.r * 0.26, Math.max(0.55, d.r * 0.26), 0, Math.PI * 2);
+        rainCtx.fill();
+      }
+
+      if (!prefersReduced) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
+
+  // Wipe condensation fog along pointer/touch path
+  const wipeFogAt = (clientX: number, clientY: number) => {
+    const fogCanvas = fogCanvasRef.current;
+    if (!fogCanvas) return;
+    const ctx = fogCanvas.getContext('2d');
+    if (!ctx) return;
+    const rect = fogCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+
+    const eraseStamp = (cx: number, cy: number) => {
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
+      grad.addColorStop(0, 'rgba(0,0,0,0.88)');
+      grad.addColorStop(0.55, 'rgba(0,0,0,0.45)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    if (lastWipeRef.current) {
+      const dx = x - lastWipeRef.current.x;
+      const dy = y - lastWipeRef.current.y;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(dist / 12));
+      for (let s = 1; s <= steps; s++) {
+        eraseStamp(lastWipeRef.current.x + (dx * s) / steps, lastWipeRef.current.y + (dy * s) / steps);
+      }
+    } else {
+      eraseStamp(x, y);
+    }
+
+    ctx.restore();
+    lastWipeRef.current = { x, y };
+  };
+
+  const handleWindowPointerMove = (e: React.PointerEvent) => {
+    // Allow wiping simply by hovering on desktop or dragging on touch
+    if (e.pointerType === 'mouse' || wipingRef.current) {
+      wipeFogAt(e.clientX, e.clientY);
+    }
+  };
+
+  const handleSliderChange = (setter: (v: number) => void, value: number) => {
+    if (muted && value > 0) {
+      toggleMute();
+    }
+    setter(value);
+  };
+
+  return (
+    <div
+      className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#151d24] text-[#f3f0e9]"
+      onPointerDown={(e) => {
+        wipingRef.current = true;
+        lastWipeRef.current = null;
+        wipeFogAt(e.clientX, e.clientY);
+      }}
+      onPointerMove={handleWindowPointerMove}
+      onPointerUp={() => {
+        wipingRef.current = false;
+        lastWipeRef.current = null;
+      }}
+      onPointerLeave={() => {
+        wipingRef.current = false;
+        lastWipeRef.current = null;
+      }}
+    >
+      {/* Crisp enlarged window scenery underneath the fogged glass */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center scale-[1.03]"
+        style={{
+          backgroundImage: 'url("./assets/footprints/chongqing-twilight.webp")',
+          filter: 'brightness(0.76) saturate(0.95)',
+        }}
+      />
+
+      {/* Condensation fog canvas (erasable by cursor/finger) */}
+      <canvas
+        ref={fogCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[2] h-full w-full backdrop-blur-[2px]"
+      />
+
+      {/* Falling raindrops canvas */}
+      <canvas
+        ref={rainCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[3] h-full w-full"
+      />
+
+      {/* Top exhibit bar */}
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-5 pb-4 pr-16 sm:px-8">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/24 bg-[#182128]/55 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#f4f1ea] backdrop-blur-md transition-colors hover:border-white/45 hover:bg-[#182128]/78"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>返回展厅</span>
+          </button>
+          <div>
+            <p className="text-[10px] tracking-[0.26em] text-white/65 uppercase">
+              Exhibit 05 · Rainy Window
+            </p>
+            <h1 className="font-museum-serif text-lg tracking-[0.14em] text-[#faf6ee]">
+              雨窗听音室
+            </h1>
+          </div>
+        </div>
+        <span className="hidden rounded-full border border-white/18 bg-[#182128]/45 px-3 py-1 text-[11px] tracking-[0.1em] text-white/75 backdrop-blur-md sm:inline-block">
+          划过窗面可擦开雾气
+        </span>
+      </header>
+
+      {/* Main Vinyl Player & 7-Track Playlist Card */}
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-4 sm:px-8">
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => e.stopPropagation()}
+          className="grid w-full max-w-3xl grid-cols-1 gap-5 rounded-2xl border border-white/22 bg-[#141c24]/64 p-5 shadow-[0_28px_80px_rgba(8,12,18,0.52)] backdrop-blur-xl sm:p-6 md:grid-cols-12"
+        >
+          {/* Left: Now playing + progress + transport */}
+          <div className="flex flex-col justify-between md:col-span-6">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-[#e7d6b4]">
+                <Disc3
+                  className={`h-3.5 w-3.5 ${isPlaying ? 'museum-spin-slow' : ''}`}
+                  strokeWidth={1.5}
+                />
+                TRACK 0{currentTrackIndex + 1} / 0{tracks.length}
+              </span>
+
+              <h2 className="font-museum-serif mt-4 text-xl leading-snug tracking-[0.06em] text-[#faf5ea]">
+                {currentTrack.title}
+              </h2>
+              <p className="mt-1 text-xs tracking-[0.14em] text-white/55">
+                {currentTrack.category}
+              </p>
+            </div>
+
+            <div className="mt-6">
+              {/* Progress bar */}
+              <input
+                type="range"
+                min={0}
+                max={duration > 0 ? duration : 100}
+                step={0.5}
+                value={duration > 0 ? currentTime : 0}
+                onChange={(e) => seekTo(Number(e.target.value))}
+                aria-label="播放进度"
+                className="museum-range w-full"
+              />
+              <div className="mt-1.5 flex justify-between font-mono text-[11px] text-white/55">
+                <span>{formatTime(currentTime)}</span>
+                <span>{formatTime(duration)}</span>
+              </div>
+
+              {/* Transport controls */}
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={prevTrack}
+                  aria-label="上一首"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/8 text-white/85 transition-colors hover:bg-white/18"
+                >
+                  <SkipBack className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? '暂停' : '播放'}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#f3ead8] text-[#172028] shadow-md transition-transform hover:scale-[1.03]"
+                >
+                  {isPlaying ? (
+                    <Pause className="h-4 w-4" strokeWidth={1.8} />
+                  ) : (
+                    <Play className="ml-0.5 h-4 w-4" strokeWidth={1.8} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={nextTrack}
+                  aria-label="下一首"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/8 text-white/85 transition-colors hover:bg-white/18"
+                >
+                  <SkipForward className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Complete 7-track playlist */}
+          <div className="border-t border-white/12 pt-4 md:col-span-6 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+            <p className="mb-2.5 text-[11px] tracking-[0.2em] text-white/55">馆藏黑胶曲目</p>
+            <ul className="space-y-1">
+              {tracks.map((track, idx) => {
+                const active = idx === currentTrackIndex;
+                return (
+                  <li key={track.id}>
+                    <button
+                      type="button"
+                      onClick={() => playTrack(idx)}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                        active
+                          ? 'bg-white/16 text-[#faf3e4]'
+                          : 'text-white/70 hover:bg-white/8 hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 truncate">
+                        <span className="font-mono text-[10px] opacity-55">0{idx + 1}</span>
+                        <span className="truncate">{track.title}</span>
+                      </span>
+                      {active && isPlaying && (
+                        <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f0d192]" />
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </main>
+
+      {/* Bottom floating 3-channel ambient mixer */}
+      <footer
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerMove={(e) => e.stopPropagation()}
+        className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-6 sm:px-8"
+      >
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-white/20 bg-[#141c24]/66 px-5 py-3.5 backdrop-blur-xl sm:grid-cols-3">
+          <label className="flex items-center gap-2.5 text-xs text-white/82">
+            <CloudRain className="h-4 w-4 shrink-0 text-[#b7d6e6]" strokeWidth={1.5} />
+            <span className="w-12 shrink-0">雨声</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.02}
+              value={rainLevel}
+              onChange={(e) => handleSliderChange(setRainLevel, Number(e.target.value))}
+              className="museum-range flex-1"
+              aria-label="雨声音量"
+            />
+          </label>
+
+          <label className="flex items-center gap-2.5 text-xs text-white/82">
+            <Disc3 className="h-4 w-4 shrink-0 text-[#e4cfa2]" strokeWidth={1.5} />
+            <span className="w-12 shrink-0">黑胶</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.02}
+              value={vinylLevel}
+              onChange={(e) => handleSliderChange(setVinylLevel, Number(e.target.value))}
+              className="museum-range flex-1"
+              aria-label="黑胶底噪音音量"
+            />
+          </label>
+
+          <label className="flex items-center gap-2.5 text-xs text-white/82">
+            <TrainFront className="h-4 w-4 shrink-0 text-[#c5d4c0]" strokeWidth={1.5} />
+            <span className="w-12 shrink-0">铁轨</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.02}
+              value={trackLevel}
+              onChange={(e) => handleSliderChange(setTrackLevel, Number(e.target.value))}
+              className="museum-range flex-1"
+              aria-label="远方铁轨音量"
+            />
+          </label>
+        </div>
+      </footer>
+    </div>
+  );
+}

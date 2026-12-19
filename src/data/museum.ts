@@ -1,0 +1,267 @@
+/**
+ * Clean, restrained museum catalog data.
+ * Strictly public alias only ("若愚"), no personal/private disclosures,
+ * no native emoji, no cringey slogans.
+ */
+
+export const MUSEUM_OWNER = {
+  name: '若愚',
+  enName: 'Ruoyu',
+  avatar: './assets/avatar.jpg',
+  bioLines: [
+    '把平时喜欢的声音、图像和一些细小念头，安放在几件透明器皿里。',
+    '安静陈列，慢慢添置。',
+  ],
+  email: '383502661@qq.com',
+  githubUrl: 'https://github.com/wql8787',
+  blogUrl: 'https://blog.doki.top',
+  blogPostsUrl: 'https://blog.doki.top/posts.json',
+} as const;
+
+export interface MuseumTrack {
+  id: string;
+  title: string;
+  category: string;
+  filename: string;
+  src: string;
+}
+
+function encodeAudio(filename: string): string {
+  return `./assets/${encodeURI(filename)}`;
+}
+
+export const MUSEUM_TRACKS: MuseumTrack[] = [
+  {
+    id: 'army-of-two',
+    title: 'Army Of Two Street Scene',
+    category: 'Instrumental',
+    filename: '01. Army Of Two Street Scene.mp3',
+    src: encodeAudio('01. Army Of Two Street Scene.mp3'),
+  },
+  {
+    id: 'miserere',
+    title: 'Miserere mei, Deus',
+    category: 'Choral',
+    filename: '04. Miserere mei, Deus.mp3',
+    src: encodeAudio('04. Miserere mei, Deus.mp3'),
+  },
+  {
+    id: 'give-you-the-world',
+    title: 'Give You The World',
+    category: 'Soundtrack',
+    filename: '06. Give You The World.mp3',
+    src: encodeAudio('06. Give You The World.mp3'),
+  },
+  {
+    id: 'give-you-the-world-ct',
+    title: 'Give You The World (C&T ver.)',
+    category: 'Soundtrack',
+    filename: '07. Give You The World (C&T ver.).mp3',
+    src: encodeAudio('07. Give You The World (C&T ver.).mp3'),
+  },
+  {
+    id: 'day-by-day',
+    title: 'Day By Day',
+    category: 'Soundtrack',
+    filename: '08. Day By Day.mp3',
+    src: encodeAudio('08. Day By Day.mp3'),
+  },
+  {
+    id: 'threads',
+    title: 'Threads',
+    category: 'Soundtrack',
+    filename: '09. Threads.mp3',
+    src: encodeAudio('09. Threads.mp3'),
+  },
+  {
+    id: 'take-me-now',
+    title: 'Take Me Now',
+    category: 'Soundtrack',
+    filename: '10. Take Me Now.mp3',
+    src: encodeAudio('10. Take Me Now.mp3'),
+  },
+];
+
+export interface GalleryPiece {
+  id: string;
+  title: string;
+  subtitle?: string;
+  year: string;
+  group: 'acg' | 'atmosphere';
+  aspect: '5:7' | 'wide';
+  src: string;
+  fallbackPalette: [string, string, string];
+}
+
+export const GALLERY_PIECES: GalleryPiece[] = [
+  // 10 official 5:7 ACG posters
+  {
+    id: 'bloom-into-you',
+    title: '终将成为你',
+    subtitle: 'やがて君になる',
+    year: '2018',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/bloom-into-you.webp',
+    fallbackPalette: ['#6BA7D6', '#F39DB6', '#334E68'],
+  },
+  {
+    id: 'kase-san',
+    title: '牵牛花与加濑同学',
+    subtitle: 'あさがおと加瀬さん。',
+    year: '2018',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/kase-san.webp',
+    fallbackPalette: ['#56B881', '#F7C6D9', '#3B6E5C'],
+  },
+  {
+    id: 'liz-and-the-blue-bird',
+    title: '利兹与青鸟',
+    subtitle: 'リズと青い鳥',
+    year: '2018',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/liz-and-the-blue-bird.webp',
+    fallbackPalette: ['#5B9BD5', '#E8D5B7', '#2F4D6B'],
+  },
+  {
+    id: 'adachi-to-shimamura',
+    title: '安达与岛村',
+    subtitle: '安達としまむら',
+    year: '2020',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/adachi-to-shimamura.webp',
+    fallbackPalette: ['#8EC5E8', '#F6D365', '#466A87'],
+  },
+  {
+    id: 'kaguya-cosmic',
+    title: '超时空辉夜姬！',
+    subtitle: '超かぐや姫！',
+    year: '2026',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/kaguya-cosmic.webp',
+    fallbackPalette: ['#F5C563', '#4F46E5', '#2E2A6E'],
+  },
+  {
+    id: 'ikoku-nikki',
+    title: '异国日记',
+    subtitle: '違国日記',
+    year: '2026',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/ikoku-nikki.webp',
+    fallbackPalette: ['#64748B', '#E5A9A9', '#3F4B5B'],
+  },
+  {
+    id: 'kamiina-botan',
+    title: '上伊那牡丹，醉姿如百合',
+    subtitle: '上伊那ぼたん、酔へる姿は百合の花',
+    year: '2026',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/kamiina-botan.webp',
+    fallbackPalette: ['#E97A9A', '#7C90A0', '#5C3B4E'],
+  },
+  {
+    id: 'aoi-hana',
+    title: '青之花',
+    subtitle: '青い花',
+    year: '2009',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/aoi-hana.webp',
+    fallbackPalette: ['#6C9BCF', '#A7C4A0', '#486075'],
+  },
+  {
+    id: 'flip-flappers',
+    title: '轻拍翻转小魔女',
+    subtitle: 'フリップフラッパーズ',
+    year: '2016',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/flip-flappers.webp',
+    fallbackPalette: ['#38BDF8', '#FB7185', '#274C6B'],
+  },
+  {
+    id: 'yuki-yuna',
+    title: '结城友奈是勇者',
+    subtitle: '結城友奈は勇者である',
+    year: '2014',
+    group: 'acg',
+    aspect: '5:7',
+    src: './assets/acg/yuki-yuna.webp',
+    fallbackPalette: ['#F48FB1', '#4DB6AC', '#3E5C5A'],
+  },
+  // Original atmosphere art & Chongqing twilight
+  {
+    id: 'seaside-sakura-crossing',
+    title: '海边樱花平交道',
+    subtitle: '原创氛围画',
+    year: '2026',
+    group: 'atmosphere',
+    aspect: 'wide',
+    src: './assets/gallery/seaside-sakura-crossing.webp',
+    fallbackPalette: ['#F39DB6', '#6BA7D6', '#4E6278'],
+  },
+  {
+    id: 'glass-galaxy-train',
+    title: '玻璃银河列车',
+    subtitle: '原创氛围画',
+    year: '2026',
+    group: 'atmosphere',
+    aspect: 'wide',
+    src: './assets/gallery/glass-galaxy-train.webp',
+    fallbackPalette: ['#38BDF8', '#312E81', '#1D3557'],
+  },
+  {
+    id: 'chongqing-twilight',
+    title: '重庆暮色',
+    subtitle: '旅途记影',
+    year: '2026',
+    group: 'atmosphere',
+    aspect: 'wide',
+    src: './assets/footprints/chongqing-twilight.webp',
+    fallbackPalette: ['#F59E0B', '#3B82F6', '#334155'],
+  },
+];
+
+export type SunPresetId = 'morning' | 'afternoon' | 'night';
+
+export const SUN_PRESETS: Record<SunPresetId, { progress: number; label: string }> = {
+  morning: { progress: 0.16, label: '晨曦' },
+  afternoon: { progress: 0.52, label: '黄金午后' },
+  night: { progress: 0.88, label: '微蓝夜幕' },
+};
+
+export function getSunPresetFromProgress(p: number): SunPresetId {
+  if (p < 0.34) return 'morning';
+  if (p < 0.7) return 'afternoon';
+  return 'night';
+}
+
+export function getInitialSunProgress(): number {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const presetParam = params.get('light');
+    if (presetParam === 'morning') return SUN_PRESETS.morning.progress;
+    if (presetParam === 'afternoon') return SUN_PRESETS.afternoon.progress;
+    if (presetParam === 'night') return SUN_PRESETS.night.progress;
+    const raw = params.get('sun');
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) return Math.max(0.04, Math.min(0.96, parsed));
+    }
+  } catch {
+    // Ignore URL errors
+  }
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  // Map 06:00 -> 0.12 (dawn), 14:00 -> 0.52 (golden afternoon), 21:00 -> 0.86 (blue night)
+  if (h >= 6 && h <= 22) {
+    return Math.max(0.08, Math.min(0.92, 0.1 + ((h - 6) / 16) * 0.8));
+  }
+  return 0.88;
+}
