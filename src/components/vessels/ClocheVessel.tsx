@@ -23,7 +23,6 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
   const { sunProgress, light, setSunTarget } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [glintX, setGlintX] = useState(50);
   const arcRef = useRef<SVGSVGElement | null>(null);
   const draggedRef = useRef(false);
 
@@ -104,13 +103,6 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
     }
   };
 
-  const handleContainerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-    setGlintX(Math.max(15, Math.min(85, xPct)));
-  };
-
   // Smooth sun-to-moon bead transformation
   const nf = light.nightFactor;
   const df = light.duskFactor;
@@ -142,7 +134,6 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
       className="group relative w-full select-none"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onPointerMove={handleContainerMove}
       onClick={() => {
         if (!draggedRef.current) onOpenAbout();
         draggedRef.current = false;
@@ -169,41 +160,45 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
       {/* Inherent glass cloche WebP with night darkening & top-left glare damper */}
       <VesselBaseImage src="./assets/museum/01_cloche.webp" alt="若愚日光钟罩" />
 
-      {/* Nighttime subtle cool lunar rim-light strictly along dome crown (outside base filter) */}
+      {/* Nighttime subtle cool lunar rim-light strictly silhouette-masked to dome crown */}
       {nf > 0.08 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[6%] left-[17%] z-20 h-[28%] w-[66%] rounded-t-full"
+          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-500"
           style={{
-            opacity: nf * 0.52,
+            opacity: nf * 0.48,
             mixBlendMode: 'screen',
-            borderTop: '1.5px solid rgba(206, 226, 255, 0.62)',
-            boxShadow: 'inset 0 8px 14px -8px rgba(176, 208, 255, 0.48)',
+            background:
+              'radial-gradient(ellipse 56% 24% at 50% 18%, rgba(206, 226, 255, 0.56) 0%, rgba(176, 208, 255, 0.16) 58%, transparent 88%)',
+            maskImage: 'url("./assets/museum/01_cloche.webp")',
+            maskSize: '100% 100%',
+            maskRepeat: 'no-repeat',
+            WebkitMaskImage: 'url("./assets/museum/01_cloche.webp")',
+            WebkitMaskSize: '100% 100%',
+            WebkitMaskRepeat: 'no-repeat',
           }}
         />
       )}
 
-      {/* Subtle glass specular shift on hover (softened in darkroom night) */}
+      {/* Restrained silhouette-masked ambient glass sheen on hover (zero rectangular sweep bar) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[15%] top-[12%] bottom-[16%] z-20 overflow-hidden rounded-t-full transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-500 ease-out"
         style={{
-          opacity: (hovered || dragging ? 0.5 : 0.1) * (1 - nf * 0.55),
+          opacity: hovered || dragging ? 0.16 * (1 - nf * 0.55) : 0,
           mixBlendMode: 'screen',
+          background:
+            nf > 0.65
+              ? 'radial-gradient(ellipse 64% 56% at 44% 38%, rgba(208, 228, 255, 0.72) 0%, rgba(186, 212, 248, 0.22) 52%, transparent 86%)'
+              : 'radial-gradient(ellipse 64% 56% at 44% 38%, rgba(255, 252, 242, 0.76) 0%, rgba(255, 244, 218, 0.22) 52%, transparent 86%)',
+          maskImage: 'url("./assets/museum/01_cloche.webp")',
+          maskSize: '100% 100%',
+          maskRepeat: 'no-repeat',
+          WebkitMaskImage: 'url("./assets/museum/01_cloche.webp")',
+          WebkitMaskSize: '100% 100%',
+          WebkitMaskRepeat: 'no-repeat',
         }}
-      >
-        <div
-          className="h-full w-1/3"
-          style={{
-            transform: `translateX(${(glintX - 25) * 1.4}%)`,
-            background:
-              nf > 0.65
-                ? 'linear-gradient(105deg, transparent 0%, rgba(196,220,255,0.34) 50%, transparent 100%)'
-                : 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%)',
-            transition: 'transform 0.25s ease-out',
-          }}
-        />
-      </div>
+      />
 
       {/* Emissive layer (outside base filter): Bronze sun/moon arc & draggable celestial pearl */}
       <svg
@@ -317,17 +312,6 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
           <circle cx="-2.0" cy="-2.0" r="1.5" fill="#ffffff" opacity="0.96" />
         </g>
       </svg>
-
-      {/* Subtle micro-sway hint on the lower name-card zone when hovered */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[12.5%] left-[33%] z-20 h-[11%] w-[34%] rounded-xs transition-transform duration-500"
-        style={{
-          transform: hovered ? 'rotate(-1.2deg) translateY(-1px)' : 'rotate(0deg)',
-          boxShadow:
-            hovered && nf < 0.7 ? '0 0 12px rgba(255, 232, 185, 0.22)' : 'none',
-        }}
-      />
 
       {!isMobile && (
         <VesselMicroTag

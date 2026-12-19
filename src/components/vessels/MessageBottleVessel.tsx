@@ -23,7 +23,6 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
   const { light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [stampKey, setStampKey] = useState(0);
-  const [glintKey, setGlintKey] = useState(0);
   const [corkPopKey, setCorkPopKey] = useState(0);
   const [flashActive, setFlashActive] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -38,7 +37,6 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
 
   const handleMouseEnter = () => {
     setHovered(true);
-    setGlintKey((k) => k + 1);
   };
 
   const handleCopyClick = async (e: React.MouseEvent) => {
@@ -120,7 +118,7 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
       {/* Bottle floats gently up 2px on hover + elastic cork bounce on stamp */}
       <div
         className="relative z-10 cursor-pointer transition-transform duration-300 ease-out"
-        style={{ transform: hovered ? 'translateY(-2px)' : 'translateY(0)' }}
+        style={hovered ? { transform: 'translateY(-2px)' } : undefined}
       >
         <div key={`cork-${corkPopKey}`} className={corkPopKey > 0 ? 'cork-pop-active' : ''}>
           <VesselBaseImage src="./assets/museum/06_message_bottle.webp" alt="软木塞信封瓶" />
@@ -145,36 +143,23 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
             />
           )}
 
-          {/* Brief gentle warm glow flash on stamp click */}
+          {/* Silhouette-masked gentle warm glass bloom on hover or stamp click (zero rectangular sweep bar) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-400 ease-out"
             style={{
-              opacity: flashActive ? 0.85 : 0,
+              opacity: flashActive ? 0.56 : hovered ? 0.16 * (1 - nf * 0.45) : 0,
               mixBlendMode: 'screen',
               background:
-                'radial-gradient(circle at 50% 54%, rgba(255, 224, 158, 0.68) 0%, rgba(244, 174, 86, 0.22) 48%, transparent 76%)',
+                'radial-gradient(ellipse 68% 48% at 50% 56%, rgba(255, 232, 182, 0.72) 0%, rgba(244, 184, 102, 0.24) 52%, transparent 84%)',
+              maskImage: 'url("./assets/museum/06_message_bottle.webp")',
+              maskSize: '100% 100%',
+              maskRepeat: 'no-repeat',
+              WebkitMaskImage: 'url("./assets/museum/06_message_bottle.webp")',
+              WebkitMaskSize: '100% 100%',
+              WebkitMaskRepeat: 'no-repeat',
             }}
           />
-
-          {/* Warm glint sweeping across wax seal on hover (angle responds to sunAngle) */}
-          {glintKey > 0 && (
-            <div
-              key={glintKey}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[53%] left-[34%] z-20 h-[16%] w-[34%] overflow-hidden rounded-full"
-            >
-              <div
-                className="seal-glint-active h-full w-1/2"
-                style={{
-                  background:
-                    nf > 0.65
-                      ? 'linear-gradient(90deg, transparent, rgba(255, 214, 152, 0.62), transparent)'
-                      : 'linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.88), transparent)',
-                }}
-              />
-            </div>
-          )}
         </div>
 
         {/* Vector circular postmark seal stamped onto bottle center when copied */}

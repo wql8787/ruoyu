@@ -21,7 +21,6 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
   const { isPlaying, togglePlay, currentTime, duration, seekByRatio, currentTrack, light } =
     useMuseum();
   const [hovered, setHovered] = useState(false);
-  const [glintShift, setGlintShift] = useState(0);
   const [scrubbing, setScrubbing] = useState(false);
 
   const dragStartXRef = useRef(0);
@@ -85,13 +84,6 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
     }
   };
 
-  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    setGlintShift(nx * 24);
-  };
-
   const nf = light.nightFactor;
 
   return (
@@ -99,7 +91,6 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
       className="group relative w-full select-none"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onPointerMove={handleMove}
       data-vessel="turntable"
       data-playing={isPlaying ? 'true' : 'false'}
       data-scrubbing={scrubbing ? 'true' : 'false'}
@@ -128,25 +119,25 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
       {/* Inherent turntable cloche WebP with night darkening & glare damper */}
       <VesselBaseImage src="./assets/museum/05_turntable.webp" alt="微缩唱片玻璃罩" />
 
-      {/* Curved dome specular highlight shifting with cursor angle */}
+      {/* Restrained silhouette-masked dome ambient sheen on hover (zero rectangular bar) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[12%] top-[24%] bottom-[22%] z-20 overflow-hidden rounded-t-full transition-opacity duration-400"
+        className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-500 ease-out"
         style={{
-          opacity: (hovered ? 0.42 : 0.1) * (1 - nf * 0.55),
+          opacity: hovered ? 0.14 * (1 - nf * 0.55) : 0,
           mixBlendMode: 'screen',
+          background:
+            nf > 0.65
+              ? 'radial-gradient(ellipse 68% 50% at 46% 36%, rgba(208, 228, 255, 0.68) 0%, rgba(182, 206, 242, 0.2) 52%, transparent 86%)'
+              : 'radial-gradient(ellipse 68% 50% at 46% 36%, rgba(255, 252, 242, 0.72) 0%, rgba(255, 242, 212, 0.2) 52%, transparent 86%)',
+          maskImage: 'url("./assets/museum/05_turntable.webp")',
+          maskSize: '100% 100%',
+          maskRepeat: 'no-repeat',
+          WebkitMaskImage: 'url("./assets/museum/05_turntable.webp")',
+          WebkitMaskSize: '100% 100%',
+          WebkitMaskRepeat: 'no-repeat',
         }}
-      >
-        <div
-          className="h-full w-1/3"
-          style={{
-            transform: `translateX(${115 + glintShift * 2.5}%)`,
-            background:
-              'linear-gradient(108deg, transparent 0%, rgba(255,255,255,0.44) 50%, transparent 100%)',
-            transition: 'transform 0.25s ease-out',
-          }}
-        />
-      </div>
+      />
 
       {/* Tiny warm-amber pilot power LED at lower-right corner — ONLY illuminated when playing === true */}
       {isPlaying && (

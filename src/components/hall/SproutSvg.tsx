@@ -3,7 +3,7 @@ import { useId } from 'react';
 interface SproutSvgProps {
   /** Growth stage 0..3 derived from localStorage first-visit days & care */
   stage: number;
-  /** Combined phototropic + cursor bend angle in degrees (-14..14) */
+  /** Combined phototropic + cursor bend angle in degrees (-13..13) */
   bendDeg?: number;
   /** Nyctinasty sleep posture factor 0 (awake/open) -> 1 (nighttime gently drooped/folded) */
   sleepFactor?: number;
@@ -14,12 +14,28 @@ interface SproutSvgProps {
   className?: string;
 }
 
+/** Rotate and horizontally scale a local offset (dx, dy) around welded anchor (ox, oy) */
+function pt(
+  ox: number,
+  oy: number,
+  dx: number,
+  dy: number,
+  deg: number,
+  scaleX = 1
+): string {
+  const rad = (deg * Math.PI) / 180;
+  const sx = dx * scaleX;
+  const rx = sx * Math.cos(rad) - dy * Math.sin(rad);
+  const ry = sx * Math.sin(rad) + dy * Math.cos(rad);
+  return `${(ox + rx).toFixed(2)} ${(oy + ry).toFixed(2)}`;
+}
+
 /**
- * Photorealistic botanical seedling tuned to blend seamlessly into the real
- * terrarium moss lighting:
- * - Daytime phototropism gently leans toward light & cursor.
- * - Nighttime nyctinasty slowly droops & folds both main leaves inward into calm sleep,
- *   awakening gracefully when hovered or misted.
+ * Photorealistic botanical seedling with a single unified root-anchored rig:
+ * - Stem, stem highlight, left/right leaves, veins, shoot node, and growth-stage buds
+ *   are ALL enclosed inside ONE <g> with ONE transformOrigin at the moss crevice root (50px 91.5px).
+ * - Driven by ONE spring rotation angle (`bendDeg`) with zero separate transforms or mismatched
+ *   transition delays between stem and leaves, guaranteeing zero detachment at any angle.
  */
 export function SproutSvg({
   stage,
@@ -39,22 +55,34 @@ export function SproutSvg({
   const sf = Math.max(0, Math.min(1, sleepFactor));
   const nf = Math.max(0, Math.min(1, nightFactor));
 
-  // Natural rising stem height; relaxes lower in nighttime sleep posture
-  const baseTipY = [40, 32, 25, 19][safeStage];
-  const tipY = baseTipY + sf * 5.6;
-  const bend = bendDeg;
-  const midX = 48.5 + bend * 0.45;
-  const midY = (91 + tipY) * 0.54;
-  const tipX = 51.2 + bend * 1.1;
+  // Fixed root crevice at (50, 91.5); natural stem crown rises to (50, tipY)
+  const rootX = 50;
+  const rootY = 91.5;
+  const baseTipY = [41, 33, 26, 20][safeStage];
+  const tipY = baseTipY + sf * 5.2;
+  const midY = (rootY + tipY) * 0.54;
+  // Welded junction coordinate where stem crown meets both cotyledons
+  const jx = 50;
+  const jy = tipY + 0.8;
 
-  // Nyctinasty leaf folding: both cotyledons gently droop & fold inward at night
-  const leftFoldRot = -(sf * 34);
-  const rightFoldRot = sf * 36;
-  const leafScaleX = 1 - sf * 0.18;
+  // Nyctinasty leaf folding folded cleanly around welded junction (jx, jy)
+  const leftDeg = -(sf * 30);
+  const rightDeg = sf * 32;
+  const leafScaleX = 1 - sf * 0.16;
 
-  // Botanical lighting filter: serene dimmed cool-emerald at night, fresh dew sheen when misted
+  // Botanical lighting filter (skipped when neutral daytime for crispest SVG rendering)
+  const needsToneFilter = nf > 0.04 || misted;
   const nightBrightness = (1 - nf * 0.36 + (misted ? 0.1 : 0)).toFixed(3);
   const nightSaturate = (1 - nf * 0.24 + (misted ? 0.12 : 0)).toFixed(3);
+  const svgFilter = misted
+    ? `brightness(${nightBrightness}) saturate(${nightSaturate}) drop-shadow(0 0 5px rgba(178, 212, 134, 0.42)) drop-shadow(0 3px 4px rgba(14, 22, 9, 0.42))`
+    : needsToneFilter
+      ? `brightness(${nightBrightness}) saturate(${nightSaturate}) drop-shadow(0 3px 4px rgba(14, 22, 9, 0.36))`
+      : 'drop-shadow(0 3px 4px rgba(14, 22, 9, 0.34))';
+
+  // Helper bound to welded junction (jx, jy)
+  const L = (dx: number, dy: number) => pt(jx, jy, dx, dy, leftDeg, leafScaleX);
+  const R = (dx: number, dy: number) => pt(jx, jy, dx, dy, rightDeg, leafScaleX);
 
   return (
     <svg
@@ -62,11 +90,10 @@ export function SproutSvg({
       className={className}
       aria-hidden="true"
       data-sleep-factor={sf.toFixed(2)}
+      data-bend-deg={bendDeg.toFixed(2)}
       style={{
-        filter: misted
-          ? `brightness(${nightBrightness}) saturate(${nightSaturate}) drop-shadow(0 0 5px rgba(178, 212, 134, 0.42)) drop-shadow(0 3px 4px rgba(14, 22, 9, 0.42))`
-          : `brightness(${nightBrightness}) saturate(${nightSaturate}) drop-shadow(0 3px 4px rgba(14, 22, 9, 0.36))`,
-        transition: 'filter 0.65s ease',
+        filter: svgFilter,
+        transition: 'filter 0.55s ease',
       }}
     >
       <defs>
@@ -93,155 +120,135 @@ export function SproutSvg({
         </linearGradient>
       </defs>
 
-      {/* Soft dark moss crevice shadow rooting the stem firmly into the soil */}
-      <ellipse cx="50" cy="91.5" rx="14" ry="4.6" fill={`url(#${rootShadeId})`} />
+      {/* Static moss soil crevice shadow anchoring the root in place */}
+      <ellipse cx={rootX} cy={rootY} rx="14" ry="4.6" fill={`url(#${rootShadeId})`} />
 
-      {/* Clearly visible, naturally curved tapered stem rising out of the moss */}
-      <path
-        d={`M 47.6 92 Q ${(midX - 1.6).toFixed(1)} ${midY.toFixed(1)} ${(tipX - 1.1).toFixed(1)} ${tipY.toFixed(1)} L ${(tipX + 1.2).toFixed(1)} ${(tipY + 0.4).toFixed(1)} Q ${(midX + 1.9).toFixed(1)} ${midY.toFixed(1)} 52.4 92 Z`}
-        fill={`url(#${stemId})`}
-        stroke="rgba(32, 48, 18, 0.32)"
-        strokeWidth="0.45"
-        style={{ transition: 'd 0.55s cubic-bezier(0.22, 1, 0.36, 1)' }}
-      />
-      {/* Soft sunlit/moonlit side highlight along left face of stem */}
-      <path
-        d={`M 49 88 Q ${(midX - 0.6).toFixed(1)} ${midY.toFixed(1)} ${(tipX - 0.3).toFixed(1)} ${(tipY + 2).toFixed(1)}`}
-        fill="none"
-        stroke={nf > 0.6 ? 'rgba(186, 212, 232, 0.26)' : 'rgba(218, 232, 174, 0.34)'}
-        strokeWidth="0.9"
-        strokeLinecap="round"
-      />
-
-      {/* Natural asymmetric pair of botanical cotyledons with nyctinastic droop/folding */}
+      {/* SINGLE UNIFIED BOTANICAL RIG: stem + leaves + veins + buds rotate together around root (50, 91.5) */}
       <g
-        transform={`translate(${tipX.toFixed(1)}, ${(tipY + 1).toFixed(1)}) rotate(${(bend * 0.72).toFixed(1)})`}
-        style={{ transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)' }}
+        data-testid="sprout-rig"
+        style={{
+          transformOrigin: `${rootX}px ${rootY}px`,
+          transform: `rotate(${bendDeg.toFixed(2)}deg)`,
+          transition: 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
       >
-        {/* Left leaf (rotates gently down & inward at night) */}
-        <g
-          transform={`rotate(${leftFoldRot.toFixed(1)}) scale(${leafScaleX.toFixed(3)}, 1)`}
-          style={{ transition: 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)' }}
-        >
-          <path
-            d="M -0.5 1.5 C -9 -11, -24 -11, -28.5 -0.5 C -24 7.5, -10.5 8, -0.5 1.5 Z"
-            fill={`url(#${leftId})`}
-            stroke="rgba(42, 62, 22, 0.36)"
-            strokeWidth="0.5"
-          />
-          <path
-            d="M -2 1.8 C -10 5.5, -21 5.2, -27 -0.4 C -21 2.2, -11 2.6, -2 1.8 Z"
-            fill="rgba(34, 52, 18, 0.28)"
-          />
-          <path
-            d="M -1.5 1 Q -13 -3.2 -24.5 -0.8"
-            fill="none"
-            stroke="rgba(218, 234, 174, 0.42)"
-            strokeWidth="0.75"
-            strokeLinecap="round"
-          />
-          <path
-            d="M -9 -1.2 Q -13 -5 -17.5 -4.6"
-            fill="none"
-            stroke="rgba(214, 230, 168, 0.24)"
-            strokeWidth="0.5"
-            strokeLinecap="round"
-          />
-        </g>
+        {/* Tapered organic stem rising from moss root (50, 92) cleanly into leaf junction (50, tipY) */}
+        <path
+          d={`M 47.6 92.2 Q 48.2 ${midY.toFixed(1)} 48.7 ${(tipY - 0.6).toFixed(1)} L 51.3 ${(tipY - 0.4).toFixed(1)} Q 51.8 ${midY.toFixed(1)} 52.4 92.2 Z`}
+          fill={`url(#${stemId})`}
+          stroke="rgba(32, 48, 18, 0.32)"
+          strokeWidth="0.45"
+        />
+        {/* Sunlit/moonlit side highlight along left face of stem */}
+        <path
+          d={`M 49.0 88.5 Q 49.3 ${midY.toFixed(1)} 49.6 ${(tipY + 1.8).toFixed(1)}`}
+          fill="none"
+          stroke={nf > 0.6 ? 'rgba(186, 212, 232, 0.26)' : 'rgba(218, 232, 174, 0.34)'}
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
 
-        {/* Right leaf (rotates gently down & inward at night) */}
-        <g
-          transform={`rotate(${rightFoldRot.toFixed(1)}) scale(${leafScaleX.toFixed(3)}, 1)`}
-          style={{ transition: 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)' }}
-        >
-          <path
-            d="M 0.5 1.2 C 7.5 -16.5, 23.5 -18.5, 27.5 -7.5 C 24.5 1.8, 11 4.5, 0.5 1.2 Z"
-            fill={`url(#${rightId})`}
-            stroke="rgba(42, 62, 22, 0.36)"
-            strokeWidth="0.5"
-          />
-          <path
-            d="M 2 1.4 C 10.5 2.5, 21.5 0.5, 26.2 -7.2 C 21 -2.8, 11.5 -0.5, 2 1.4 Z"
-            fill="rgba(34, 52, 18, 0.25)"
-          />
-          <path
-            d="M 1.5 0.4 Q 13 -7.5 24 -7.6"
-            fill="none"
-            stroke="rgba(224, 238, 182, 0.44)"
-            strokeWidth="0.75"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 9.5 -4.2 Q 13.5 -9.2 18 -9.5"
-            fill="none"
-            stroke="rgba(218, 234, 174, 0.24)"
-            strokeWidth="0.5"
-            strokeLinecap="round"
-          />
-        </g>
+        {/* Left cotyledon leaf + shading + veins welded directly to (jx, jy) */}
+        <path
+          d={`M ${L(0.4, 0.8)} C ${L(-9, -11.5)}, ${L(-24, -11.5)}, ${L(-28.5, -0.8)} C ${L(-24, 7.2)}, ${L(-10.5, 7.8)}, ${L(0.4, 0.8)} Z`}
+          fill={`url(#${leftId})`}
+          stroke="rgba(42, 62, 22, 0.36)"
+          strokeWidth="0.5"
+        />
+        <path
+          d={`M ${L(-1.5, 1.2)} C ${L(-10, 5.2)}, ${L(-21, 5.0)}, ${L(-27, -0.6)} C ${L(-21, 2.0)}, ${L(-11, 2.4)}, ${L(-1.5, 1.2)} Z`}
+          fill="rgba(34, 52, 18, 0.28)"
+        />
+        <path
+          d={`M ${L(-0.8, 0.6)} Q ${L(-13, -3.5)} ${L(-24.5, -1.0)}`}
+          fill="none"
+          stroke="rgba(218, 234, 174, 0.42)"
+          strokeWidth="0.75"
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${L(-9, -1.4)} Q ${L(-13, -5.2)} ${L(-17.5, -4.8)}`}
+          fill="none"
+          stroke="rgba(214, 230, 168, 0.24)"
+          strokeWidth="0.5"
+          strokeLinecap="round"
+        />
 
-        {/* Tiny organic central shoot node */}
-        <circle cx="0" cy="0.8" r="1.4" fill="#5e7f33" />
-      </g>
+        {/* Right cotyledon leaf + shading + veins welded directly to (jx, jy) */}
+        <path
+          d={`M ${R(-0.4, 0.8)} C ${R(7.5, -16.8)}, ${R(23.5, -18.8)}, ${R(27.5, -7.8)} C ${R(24.5, 1.5)}, ${R(11, 4.2)}, ${R(-0.4, 0.8)} Z`}
+          fill={`url(#${rightId})`}
+          stroke="rgba(42, 62, 22, 0.36)"
+          strokeWidth="0.5"
+        />
+        <path
+          d={`M ${R(1.6, 1.0)} C ${R(10.5, 2.2)}, ${R(21.5, 0.2)}, ${R(26.2, -7.4)} C ${R(21, -3.0)}, ${R(11.5, -0.8)}, ${R(1.6, 1.0)} Z`}
+          fill="rgba(34, 52, 18, 0.25)"
+        />
+        <path
+          d={`M ${R(0.8, 0.2)} Q ${R(13, -7.6)} ${R(24, -7.8)}`}
+          fill="none"
+          stroke="rgba(224, 238, 182, 0.44)"
+          strokeWidth="0.75"
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${R(9.5, -4.4)} Q ${R(13.5, -9.4)} ${R(18, -9.7)}`}
+          fill="none"
+          stroke="rgba(218, 234, 174, 0.24)"
+          strokeWidth="0.5"
+          strokeLinecap="round"
+        />
 
-      {/* Stage >= 1: emerging tender middle 3rd bud */}
-      {safeStage >= 1 && (
-        <g
-          transform={`translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)}) rotate(${(bend * 0.88 + sf * 8).toFixed(1)}) scale(${(1 - sf * 0.1).toFixed(3)})`}
-          style={{ transition: 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)' }}
-        >
+        {/* Organic central shoot node welding stem and both petioles together */}
+        <circle cx={jx} cy={jy + 0.2} r="1.7" fill="#5e7f33" />
+
+        {/* Stage >= 1: emerging tender middle 3rd bud welded at (jx, jy) */}
+        {safeStage >= 1 && (
           <path
-            d="M 0 1 C -4 -10, 0 -18, 5.5 -20 C 7.5 -12.5, 5.5 -4, 0 1 Z"
+            d={`M ${pt(jx, jy, 0, 0.6, sf * 8, 1 - sf * 0.1)} C ${pt(jx, jy, -4, -10, sf * 8, 1 - sf * 0.1)}, ${pt(jx, jy, 0, -18, sf * 8, 1 - sf * 0.1)}, ${pt(jx, jy, 5.5, -20, sf * 8, 1 - sf * 0.1)} C ${pt(jx, jy, 7.5, -12.5, sf * 8, 1 - sf * 0.1)}, ${pt(jx, jy, 5.5, -4, sf * 8, 1 - sf * 0.1)}, ${pt(jx, jy, 0, 0.6, sf * 8, 1 - sf * 0.1)} Z`}
             fill={`url(#${rightId})`}
             stroke="rgba(42, 62, 22, 0.35)"
             strokeWidth="0.45"
           />
-        </g>
-      )}
+        )}
 
-      {/* Stage >= 2: secondary lower leaf pair */}
-      {safeStage >= 2 && (
-        <g
-          transform={`translate(${(midX + 0.5).toFixed(1)}, ${(tipY + 21).toFixed(1)}) rotate(${(bend * 0.42).toFixed(1)})`}
-        >
-          <path
-            d="M -1 0 C -9 -6, -19 -2, -16 4.5 C -13 9, -5 6.5, -1 0 Z"
-            fill={`url(#${leftId})`}
-            stroke="rgba(42, 62, 22, 0.3)"
-            strokeWidth="0.45"
-            transform={`rotate(${(-sf * 16).toFixed(1)})`}
-          />
-          <path
-            d="M 1 0 C 8 -7.5, 18 -3.5, 16 3.5 C 13 8, 5 6, 1 0 Z"
-            fill={`url(#${rightId})`}
-            stroke="rgba(42, 62, 22, 0.3)"
-            strokeWidth="0.45"
-            transform={`rotate(${(sf * 16).toFixed(1)})`}
-          />
-        </g>
-      )}
+        {/* Stage >= 2: secondary lower leaf pair welded onto stem at (50, tipY + 21) */}
+        {safeStage >= 2 && (
+          <>
+            <path
+              d={`M ${pt(50, tipY + 21, -0.4, 0, -sf * 16)} C ${pt(50, tipY + 21, -9, -6, -sf * 16)}, ${pt(50, tipY + 21, -19, -2, -sf * 16)}, ${pt(50, tipY + 21, -16, 4.5, -sf * 16)} C ${pt(50, tipY + 21, -13, 9, -sf * 16)}, ${pt(50, tipY + 21, -5, 6.5, -sf * 16)}, ${pt(50, tipY + 21, -0.4, 0, -sf * 16)} Z`}
+              fill={`url(#${leftId})`}
+              stroke="rgba(42, 62, 22, 0.3)"
+              strokeWidth="0.45"
+            />
+            <path
+              d={`M ${pt(50, tipY + 21, 0.4, 0, sf * 16)} C ${pt(50, tipY + 21, 8, -7.5, sf * 16)}, ${pt(50, tipY + 21, 18, -3.5, sf * 16)}, ${pt(50, tipY + 21, 16, 3.5, sf * 16)} C ${pt(50, tipY + 21, 13, 8, sf * 16)}, ${pt(50, tipY + 21, 5, 6, sf * 16)}, ${pt(50, tipY + 21, 0.4, 0, sf * 16)} Z`}
+              fill={`url(#${rightId})`}
+              stroke="rgba(42, 62, 22, 0.3)"
+              strokeWidth="0.45"
+            />
+          </>
+        )}
 
-      {/* Stage >= 3: delicate upper twin leaflet crown */}
-      {safeStage >= 3 && (
-        <g
-          transform={`translate(${tipX.toFixed(1)}, ${(tipY - 7).toFixed(1)}) rotate(${(bend * 1.02).toFixed(1)})`}
-        >
-          <path
-            d="M 0 2 C -7.5 -6.5, -16 -9, -13.5 -1 C -11 4.5, -4.5 5.5, 0 2 Z"
-            fill="#9cb962"
-            stroke="rgba(42, 62, 22, 0.32)"
-            strokeWidth="0.45"
-            transform={`rotate(${(-sf * 18).toFixed(1)})`}
-          />
-          <path
-            d="M 0 2 C 7.5 -7.5, 16 -10, 14.5 -1.5 C 11 4.5, 4.5 5.5, 0 2 Z"
-            fill="#8cab52"
-            stroke="rgba(42, 62, 22, 0.32)"
-            strokeWidth="0.45"
-            transform={`rotate(${(sf * 18).toFixed(1)})`}
-          />
-        </g>
-      )}
+        {/* Stage >= 3: delicate upper twin leaflet crown welded directly above shoot node */}
+        {safeStage >= 3 && (
+          <>
+            <path
+              d={`M ${pt(jx, jy - 5, 0, 2, -sf * 18)} C ${pt(jx, jy - 5, -7.5, -6.5, -sf * 18)}, ${pt(jx, jy - 5, -16, -9, -sf * 18)}, ${pt(jx, jy - 5, -13.5, -1, -sf * 18)} C ${pt(jx, jy - 5, -11, 4.5, -sf * 18)}, ${pt(jx, jy - 5, -4.5, 5.5, -sf * 18)}, ${pt(jx, jy - 5, 0, 2, -sf * 18)} Z`}
+              fill="#9cb962"
+              stroke="rgba(42, 62, 22, 0.32)"
+              strokeWidth="0.45"
+            />
+            <path
+              d={`M ${pt(jx, jy - 5, 0, 2, sf * 18)} C ${pt(jx, jy - 5, 7.5, -7.5, sf * 18)}, ${pt(jx, jy - 5, 16, -10, sf * 18)}, ${pt(jx, jy - 5, 14.5, -1.5, sf * 18)} C ${pt(jx, jy - 5, 11, 4.5, sf * 18)}, ${pt(jx, jy - 5, 4.5, 5.5, sf * 18)}, ${pt(jx, jy - 5, 0, 2, sf * 18)} Z`}
+              fill="#8cab52"
+              stroke="rgba(42, 62, 22, 0.32)"
+              strokeWidth="0.45"
+            />
+          </>
+        )}
+      </g>
     </svg>
   );
 }

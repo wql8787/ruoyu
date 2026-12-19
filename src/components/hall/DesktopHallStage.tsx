@@ -48,76 +48,58 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
 
   return (
     <div
-      className="relative flex h-dvh w-screen items-center justify-center overflow-hidden"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#606356]"
       data-light-phase={light.phase}
       data-night-factor={nf.toFixed(3)}
       data-direct-sun={light.directSunStrength.toFixed(3)}
     >
-      {/* Seamless matte wall surround — filtered strictly on background layer (never dimming emissives!) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 transition-[filter] duration-500 ease-out"
-        style={{
-          background:
-            'linear-gradient(90deg, #5d5e51 0%, #7d7f71 22%, #9a998b 33%, #787b6d 56%, #666a5e 82%, #63665a 100%)',
-          filter: light.stageBgFilter,
-        }}
-      />
-
-      {/* Seamless bottom plinth continuation when viewport is taller than 16:9 (e.g. 1440x900) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[12dvh] transition-[filter] duration-500 ease-out"
-        style={{
-          background:
-            'linear-gradient(90deg, #d7d2ca 0%, #cfc9c0 49.8%, #57594e 50.1%, #57594e 69.5%, #7d7c73 70%, #737269 100%)',
-          filter: light.stageBgFilter,
-        }}
-      />
-
-      {/* Ambient atmospheric color-temperature surround tint (matches stage interior seamlessly top & bottom) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] transition-all duration-500"
-        style={{
-          background:
-            nf > 0.3
-              ? `radial-gradient(ellipse 68% 62% at 18% 12%, rgba(122, 166, 224, ${(nf * 0.22).toFixed(3)}) 0%, rgba(28, 46, 78, ${(nf * 0.28).toFixed(3)}) 56%, rgba(12, 20, 36, ${(nf * 0.36).toFixed(3)}) 100%)`
-              : `radial-gradient(ellipse 90% 80% at 28% 14%, rgba(${ar}, ${ag}, ${ab}, ${(0.14 + df * 0.14).toFixed(3)}), transparent 76%)`,
-        }}
-      />
-
-      {/* 16:9 coordinated exhibition stage fitting cleanly inside 100vw x 100dvh */}
+      {/* 16:9 exhibition coordinate core; extended 3072x1440 stage-bg bleeds seamlessly edge-to-edge on 4:3..32:9 */}
       <main
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
         aria-label="玻璃器皿互动展厅"
-        className="relative z-10 aspect-[16/9] w-[min(100vw,177.7778dvh)] max-h-dvh max-w-full overflow-hidden"
+        className="relative z-10 aspect-[16/9] shrink-0"
+        style={{
+          width: 'max(min(100vw, 177.7778dvh), 62.5vw, 133.3333dvh)',
+        }}
         data-testid="desktop-stage"
       >
-        {/* Layer 0: Base empty plinth exhibition room with dedicated background light filter */}
+        {/* Layer 0: Seamless full-bleed exhibition hall (3072x1440, core 1920x1080 at 30%/16.6667% inset) */}
         <img
           src="./assets/museum/stage-bg.webp"
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover transition-[filter] duration-500 ease-out select-none"
-          style={{ filter: light.stageBgFilter }}
+          decoding="sync"
+          fetchPriority="high"
+          className="pointer-events-none absolute z-0 max-w-none select-none"
+          style={{
+            left: '-30%',
+            top: '-16.6667%',
+            width: '160%',
+            height: '133.3333%',
+            filter: light.stageBgFilter === 'none' ? undefined : light.stageBgFilter,
+          }}
         />
 
-        {/* Layer 1: Dynamic Secondary Wall & Plinth Illumination (above stage-bg, below all 7 vessels) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6]">
-          {/* Subtle atmospheric temperature glaze on wall (dusk tangerine / night pale blue moonlight) */}
-          <div
-            className="absolute inset-0 transition-all duration-500"
-            style={{
-              background:
-                nf > 0.3
-                  ? `radial-gradient(ellipse 64% 58% at 18% 12%, rgba(122, 166, 224, ${(nf * 0.22).toFixed(3)}) 0%, rgba(28, 46, 78, ${(nf * 0.28).toFixed(3)}) 56%, rgba(12, 20, 36, ${(nf * 0.34).toFixed(3)}) 100%)`
-                  : `linear-gradient(132deg, rgba(${ar}, ${ag}, ${ab}, ${(0.1 + df * 0.16).toFixed(3)}) 0%, transparent 65%)`,
-            }}
-          />
+        {/* Layer 1a: Full-bleed atmospheric color-temperature veil (above stage-bg, strictly below all 7 vessels) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute z-[6] transition-all duration-500"
+          style={{
+            left: '-30%',
+            top: '-16.6667%',
+            width: '160%',
+            height: '133.3333%',
+            background:
+              nf > 0.3
+                ? `radial-gradient(ellipse 68% 62% at 24% 18%, rgba(122, 166, 224, ${(nf * 0.22).toFixed(3)}) 0%, rgba(28, 46, 78, ${(nf * 0.28).toFixed(3)}) 56%, rgba(12, 20, 36, ${(nf * 0.36).toFixed(3)}) 100%)`
+                : `linear-gradient(132deg, rgba(${ar}, ${ag}, ${ab}, ${(0.1 + df * 0.16).toFixed(3)}) 0%, transparent 68%)`,
+          }}
+        />
 
+        {/* Layer 1: Secondary Wall & Plinth Illumination anchored to core plinth geometry */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8]">
           {/* Neighbor Light Bleeding from 02_amber_ecg onto back wall, stone shelf, 03_prism left edge, and 06_message_bottle bridge */}
           {bleedStrength > 0.02 && (
             <div
@@ -171,68 +153,68 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
           )}
         </div>
 
-        {/* Layer 2: All 7 Glass Vessels (inherent layer darkened by nightFactor; emissives live outside!) */}
+        {/* Layer 2: All 7 Glass Vessels (explicit left/bottom/width — zero translateX(-50%) subpixel blur!) */}
         {/* 1. Cloche — Upper-left walnut square pedestal */}
         <div
-          className="absolute z-[14] -translate-x-1/2"
-          style={{ left: '31.6%', bottom: '49.6%', width: '14.0%' }}
+          className="absolute z-[14]"
+          style={{ left: '24.6%', bottom: '49.6%', width: '14.0%' }}
         >
           <ClocheVessel onOpenAbout={() => onNavigate('#/about')} />
         </div>
 
         {/* 2. Amber ECG Bottle — Upper-right floating stone shelf (left half) */}
         <div
-          className="absolute z-[12] -translate-x-1/2"
-          style={{ left: '58.6%', bottom: '56.9%', width: '14.2%' }}
+          className="absolute z-[12]"
+          style={{ left: '51.5%', bottom: '56.9%', width: '14.2%' }}
         >
           <AmberEcgVessel onOpenPulse={() => onNavigate('#/pulse')} />
         </div>
 
         {/* 3. Optical Prism Cube — Upper-right floating stone shelf (right half) */}
         <div
-          className="absolute z-[12] -translate-x-1/2"
-          style={{ left: '76.4%', bottom: '57.0%', width: '10.8%' }}
+          className="absolute z-[12]"
+          style={{ left: '71.0%', bottom: '57.0%', width: '10.8%' }}
         >
           <PrismVessel onOpenGallery={() => onNavigate('#/gallery')} />
         </div>
 
         {/* 6. Message Bottle — Mid-right smoked acrylic bridge shelf */}
         <div
-          className="absolute z-[16] -translate-x-1/2"
-          style={{ left: '68.0%', bottom: '32.8%', width: '7.0%' }}
+          className="absolute z-[16]"
+          style={{ left: '64.5%', bottom: '32.8%', width: '7.0%' }}
         >
           <MessageBottleVessel onOpenLetter={() => onNavigate('#/letter')} />
         </div>
 
         {/* 5. Turntable Glass Cloche — Mid-lower smoked acrylic platform */}
         <div
-          className="absolute z-[18] -translate-x-1/2"
-          style={{ left: '47.6%', bottom: '22.4%', width: '17.2%' }}
+          className="absolute z-[18]"
+          style={{ left: '39.0%', bottom: '22.4%', width: '17.2%' }}
         >
           <TurntableVessel onOpenRain={() => onNavigate('#/rain')} />
         </div>
 
         {/* 4. Water Basin Wind Chimes — Lower-left foreground wide stone plinth */}
         <div
-          className="absolute z-[20] -translate-x-1/2"
-          style={{ left: '18.8%', bottom: '7.8%', width: '24.4%' }}
+          className="absolute z-[20]"
+          style={{ left: '6.6%', bottom: '7.8%', width: '24.4%' }}
         >
           <WaterBasinVessel onOpenChimes={() => onNavigate('#/chimes')} />
         </div>
 
         {/* 7. Terrarium Sprout Jar — Lower-right foreground smoked acrylic plinth */}
         <div
-          className="absolute z-[20] -translate-x-1/2"
-          style={{ left: '85.4%', bottom: '7.6%', width: '16.5%' }}
+          className="absolute z-[20]"
+          style={{ left: '77.15%', bottom: '7.6%', width: '16.5%' }}
         >
           <TerrariumVessel onOpenNotes={() => onNavigate('#/notes')} />
         </div>
-
-        {/* Layer 3: Slanted daytime sunbeam, drifting dust motes & night cursor micro-refraction */}
-        <div className="pointer-events-none absolute inset-0 z-[25]">
-          <SunbeamDustCanvas light={light} pointerRef={pointerRef} />
-        </div>
       </main>
+
+      {/* Layer 3: Full-viewport slanted daytime sunbeam, drifting dust motes & night cursor micro-refraction */}
+      <div className="pointer-events-none absolute inset-0 z-[25]">
+        <SunbeamDustCanvas light={light} pointerRef={pointerRef} />
+      </div>
     </div>
   );
 }
