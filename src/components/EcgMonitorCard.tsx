@@ -41,13 +41,24 @@ function traceSmoothSpline(
   ctx.lineTo(xs[count - 1], ys[count - 1]);
 }
 
-export function EcgMonitorCard() {
+interface EcgMonitorCardProps {
+  pulseSurge?: boolean;
+  onOpenQuickLab: () => void;
+}
+
+export function EcgMonitorCard({
+  pulseSurge = false,
+  onOpenQuickLab,
+}: EcgMonitorCardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { isPlaying, currentTrack, analyserRef } = useAudioPlayer();
 
   const isPlayingRef = useRef(isPlaying);
   isPlayingRef.current = isPlaying;
+
+  const pulseSurgeRef = useRef(pulseSurge);
+  pulseSurgeRef.current = pulseSurge;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -113,9 +124,10 @@ export function EcgMonitorCard() {
 
       const clampY = (y: number) => Math.max(safeTop, Math.min(safeBottom, y));
 
-      // Advance idle sinus rhythm (68 BPM)
-      cardiacTime += dt * (68 / 60);
-      sweepAccum += dt * 76;
+      // Advance idle sinus rhythm (68 BPM normal, 132 BPM during easter egg surge)
+      const activeBpm = pulseSurgeRef.current ? 132 : 68;
+      cardiacTime += dt * (activeBpm / 60);
+      sweepAccum += dt * (pulseSurgeRef.current ? 92 : 76);
       const steps = Math.floor(sweepAccum);
       if (steps > 0) {
         sweepAccum -= steps;
@@ -222,7 +234,9 @@ export function EcgMonitorCard() {
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
-          ctx.strokeStyle = `rgba(52, 211, 153, ${alpha})`;
+          ctx.strokeStyle = pulseSurgeRef.current
+            ? `rgba(255, 77, 121, ${alpha})`
+            : `rgba(52, 211, 153, ${alpha})`;
           ctx.lineWidth = life > 0.85 ? 2.1 : 1.65;
           ctx.lineCap = 'round';
           ctx.stroke();
@@ -234,7 +248,9 @@ export function EcgMonitorCard() {
 
         ctx.save();
         ctx.globalAlpha = ecgAlpha;
-        ctx.shadowColor = 'rgba(52, 211, 153, 0.95)';
+        ctx.shadowColor = pulseSurgeRef.current
+          ? 'rgba(255, 77, 121, 0.95)'
+          : 'rgba(52, 211, 153, 0.95)';
         ctx.shadowBlur = 12;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -301,7 +317,17 @@ export function EcgMonitorCard() {
   return (
     <GlassCard
       variant="dark"
-      className="col-span-1 flex min-h-[156px] flex-col justify-between p-0 md:col-span-2 md:row-span-1 md:min-h-0"
+      onClick={onOpenQuickLab}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpenQuickLab();
+        }
+      }}
+      aria-label="打开 ECG 快捷实验室"
+      className="col-span-1 flex min-h-[156px] cursor-pointer flex-col justify-between p-0 md:col-span-2 md:row-span-1 md:min-h-0"
     >
       <div ref={containerRef} className="relative h-full w-full flex-1">
         <canvas
@@ -314,17 +340,21 @@ export function EcgMonitorCard() {
           <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 backdrop-blur-md">
             <span
               className={`h-2 w-2 rounded-full ${
-                isPlaying
+                isPlaying || pulseSurge
                   ? 'animate-pulse bg-[#ff4d79] shadow-[0_0_8px_#ff4d79]'
                   : 'animate-pulse bg-emerald-400 shadow-[0_0_8px_#34d399]'
               }`}
             />
             <span className="font-mono text-[11px] font-semibold tracking-wider text-white/92">
-              {isPlaying ? 'AUDIO SYNC · LIVE' : 'SINUS RHYTHM · 68 BPM'}
+              {isPlaying
+                ? 'AUDIO SYNC · LIVE'
+                : pulseSurge
+                  ? 'PULSE SURGE · 132 BPM'
+                  : 'SINUS RHYTHM · 68 BPM'}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-white/60">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-white/75">
             {isPlaying ? (
               <AudioLines className="h-3.5 w-3.5 text-sky-400" strokeWidth={1.85} />
             ) : (
@@ -335,9 +365,9 @@ export function EcgMonitorCard() {
         </div>
 
         {/* Bottom Telemetry Footer */}
-        <div className="pointer-events-none absolute right-5 bottom-3 left-5 z-10 flex items-center justify-between font-mono text-[10px] tracking-widest text-white/50 uppercase">
+        <div className="pointer-events-none absolute right-5 bottom-3 left-5 z-10 flex items-center justify-between font-mono text-[10px] tracking-widest text-white/[0.72] uppercase">
           <span>Heart-Rate &amp; Audio Monitor</span>
-          <span className="max-w-[46%] truncate text-right text-white/75">
+          <span className="max-w-[46%] truncate text-right text-white/85">
             {isPlaying ? currentTrack.title : 'STANDBY'}
           </span>
         </div>

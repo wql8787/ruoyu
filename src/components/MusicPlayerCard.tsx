@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ListMusic, Loader2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useAudioPlayer } from '../context/AudioContext';
 import { GlassCard } from './GlassCard';
 
@@ -10,7 +10,11 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function MusicPlayerCard() {
+interface MusicPlayerCardProps {
+  onOpenDrawer: () => void;
+}
+
+export function MusicPlayerCard({ onOpenDrawer }: MusicPlayerCardProps) {
   const {
     currentTrack,
     isPlaying,
@@ -32,6 +36,16 @@ export function MusicPlayerCard() {
 
   return (
     <GlassCard className="col-span-1 min-h-[192px] p-0 md:col-span-1 md:row-span-1 md:min-h-0">
+      <button
+        type="button"
+        onClick={onOpenDrawer}
+        title="歌单与白噪音"
+        aria-label="打开 7 首歌单与白噪音抽屉"
+        className="absolute top-2.5 right-2.5 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/75 bg-white/55 text-[#3a3a3c] transition-colors hover:bg-white/88 hover:text-[#1d1d1f]"
+      >
+        <ListMusic className="h-3.5 w-3.5" strokeWidth={1.85} />
+      </button>
+
       <div className="flex h-full w-full flex-col items-center justify-between px-4 py-3.5">
         {/* 1. Compact Circular Cover (54px) */}
         <button

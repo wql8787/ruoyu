@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { GlassCard } from './GlassCard';
 
-const EMAIL_ADDRESS = '383502661@qq.com';
+const EMAIL_ADDRESS = SITE_CONFIG.email;
 
 interface ContactCardProps {
   onCopied: () => void;

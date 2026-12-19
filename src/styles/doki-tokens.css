@@ -1,0 +1,119 @@
+/*
+ * doki.top Constellation Universe — Shared Design Tokens
+ * Mirrored identically across wql8787/ruoyu (doki.top) and wql8787/ruoyu-blog (blog.doki.top).
+ *
+ * Aesthetic Redlines:
+ * - No CSS :has() dimming of sibling cards
+ * - No specular white/gray glare sweeps
+ * - No hover scale() on glass cards (translateY(-2px) + crisp highlight border only)
+ * - No milky white .blob overlays
+ * - No native system Emoji; thin Lucide vector icons only
+ */
+
+:root {
+  /* Core Palette: Soft Sakura Pink + Crisp Medical Blue */
+  --doki-sakura: #ff4d79;
+  --doki-sakura-soft: #ff7aa2;
+  --doki-sakura-tint: rgba(255, 77, 121, 0.11);
+  --doki-sakura-border: rgba(255, 77, 121, 0.28);
+
+  --doki-medical: #3b82f6;
+  --doki-medical-soft: #60a5fa;
+  --doki-medical-tint: rgba(59, 130, 246, 0.11);
+  --doki-medical-border: rgba(59, 130, 246, 0.28);
+
+  --doki-emerald: #10b981;
+  --doki-cyan: #06b6d4;
+
+  /* High-Contrast Charcoal Typography */
+  --doki-ink: #1d1d1f;
+  --doki-ink-secondary: #3a3a3c;
+  --doki-ink-muted: #6e6e73;
+
+  /* Glass Surfaces */
+  --doki-glass-bg: rgba(255, 255, 255, 0.58);
+  --doki-glass-bg-hover: rgba(255, 255, 255, 0.72);
+  --doki-glass-border: rgba(255, 255, 255, 0.72);
+  --doki-glass-border-hover: rgba(255, 255, 255, 0.92);
+  --doki-glass-shadow:
+    0 8px 30px rgba(31, 38, 135, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --doki-glass-shadow-hover:
+    0 12px 34px rgba(31, 38, 135, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+  /* Editorial Paper Surface (for long-form reading & sub-spaces) */
+  --doki-paper-bg: rgba(255, 255, 255, 0.86);
+  --doki-paper-border: rgba(255, 255, 255, 0.92);
+  --doki-paper-shadow:
+    0 16px 48px rgba(31, 38, 135, 0.07),
+    0 2px 10px rgba(31, 38, 135, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+  /* Smoked Dark Glass (ECG & Warp Gate Hardware) */
+  --doki-dark-glass-bg: rgba(15, 18, 26, 0.72);
+  --doki-dark-glass-bg-hover: rgba(15, 18, 26, 0.8);
+  --doki-dark-glass-border: rgba(255, 255, 255, 0.16);
+  --doki-dark-glass-border-hover: rgba(255, 255, 255, 0.28);
+  --doki-dark-glass-shadow:
+    0 8px 30px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+  /* Typography Stacks */
+  --doki-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --doki-font-serif: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC",
+    Georgia, Cambria, "Times New Roman", serif;
+  --doki-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry & Motion */
+  --doki-radius-card: 26px;
+  --doki-radius-panel: 22px;
+  --doki-radius-pill: 9999px;
+  --doki-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shared Glass Utility Classes */
+.doki-glass {
+  background: var(--doki-glass-bg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--doki-glass-border);
+  box-shadow: var(--doki-glass-shadow);
+}
+
+.doki-paper {
+  background: var(--doki-paper-bg);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--doki-paper-border);
+  box-shadow: var(--doki-paper-shadow);
+}
+
+.doki-capsule {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 8px 28px rgba(31, 38, 135, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.doki-lift {
+  translate: 0 0;
+  transition:
+    translate 0.28s var(--doki-ease-spring),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+@media (hover: hover) {
+  .doki-lift:hover {
+    translate: 0 -2px;
+    border-color: var(--doki-glass-border-hover);
+    box-shadow: var(--doki-glass-shadow-hover);
+  }
+}
