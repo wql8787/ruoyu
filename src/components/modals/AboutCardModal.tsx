@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowUpRight, BookOpen, Github, Mail, X } from 'lucide-react';
-import { MUSEUM_OWNER } from '../../../data/museum';
+import { MUSEUM_OWNER } from '../../data/museum';
 
 interface AboutCardModalProps {
   open: boolean;

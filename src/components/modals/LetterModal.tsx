@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Github, Mail, MessageSquare, X } from 'lucide-react';
-import { museumAudio } from '../../../audio/museumAudio';
-import { MUSEUM_OWNER } from '../../../data/museum';
+import { museumAudio } from '../../audio/museumAudio';
+import { MUSEUM_OWNER } from '../../data/museum';
 
 interface LetterModalProps {
   open: boolean;

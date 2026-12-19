@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { museumAudio } from '../../../audio/museumAudio';
-import { useMuseum } from '../../../context/MuseumContext';
-import { SproutSvg } from '../SproutSvg';
+import { museumAudio } from '../../audio/museumAudio';
+import { useMuseum } from '../../context/MuseumContext';
+import { SproutSvg } from '../hall/SproutSvg';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
 

@@ -1,12 +1,12 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useMuseum } from '../../context/MuseumContext';
-import { AmberEcgVessel } from './vessels/AmberEcgVessel';
-import { ClocheVessel } from './vessels/ClocheVessel';
-import { MessageBottleVessel } from './vessels/MessageBottleVessel';
-import { PrismVessel } from './vessels/PrismVessel';
-import { TerrariumVessel } from './vessels/TerrariumVessel';
-import { TurntableVessel } from './vessels/TurntableVessel';
-import { WaterBasinVessel } from './vessels/WaterBasinVessel';
+import { AmberEcgVessel } from '../vessels/AmberEcgVessel';
+import { ClocheVessel } from '../vessels/ClocheVessel';
+import { MessageBottleVessel } from '../vessels/MessageBottleVessel';
+import { PrismVessel } from '../vessels/PrismVessel';
+import { TerrariumVessel } from '../vessels/TerrariumVessel';
+import { TurntableVessel } from '../vessels/TurntableVessel';
+import { WaterBasinVessel } from '../vessels/WaterBasinVessel';
 
 interface MobileHallViewProps {
   onNavigate: (hash: string) => void;

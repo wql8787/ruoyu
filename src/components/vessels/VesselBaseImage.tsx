@@ -1,4 +1,4 @@
-import { useMuseum } from '../../../context/MuseumContext';
+import { useMuseum } from '../../context/MuseumContext';
 
 interface VesselBaseImageProps {
   src: string;

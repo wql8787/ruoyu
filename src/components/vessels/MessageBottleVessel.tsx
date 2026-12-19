@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
-import { museumAudio } from '../../../audio/museumAudio';
-import { useMuseum } from '../../../context/MuseumContext';
-import { MUSEUM_OWNER } from '../../../data/museum';
+import { museumAudio } from '../../audio/museumAudio';
+import { useMuseum } from '../../context/MuseumContext';
+import { MUSEUM_OWNER } from '../../data/museum';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
 

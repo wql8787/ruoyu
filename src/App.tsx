@@ -1,18 +1,18 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { DesktopHallStage } from './components/museum/DesktopHallStage';
-import { MobileHallView } from './components/museum/MobileHallView';
-import { MuseumHud } from './components/museum/MuseumHud';
-import { AboutCardModal } from './components/museum/modals/AboutCardModal';
-import { LetterModal } from './components/museum/modals/LetterModal';
+import { DesktopHallStage } from './components/hall/DesktopHallStage';
+import { MobileHallView } from './components/hall/MobileHallView';
+import { MuseumHud } from './components/hall/MuseumHud';
+import { AboutCardModal } from './components/modals/AboutCardModal';
+import { LetterModal } from './components/modals/LetterModal';
 import { MuseumProvider } from './context/MuseumContext';
 import { useMuseumRoute } from './hooks/useMuseumRoute';
 
 // Independent exhibit rooms strictly code-split via React.lazy()
-const PulseRoom = lazy(() => import('./pages/PulseRoom'));
-const GalleryRoom = lazy(() => import('./pages/GalleryRoom'));
-const ChimesRoom = lazy(() => import('./pages/ChimesRoom'));
-const RainRoom = lazy(() => import('./pages/RainRoom'));
-const NotesRoom = lazy(() => import('./pages/NotesRoom'));
+const PulseRoom = lazy(() => import('./rooms/PulseRoom'));
+const GalleryRoom = lazy(() => import('./rooms/GalleryRoom'));
+const ChimesRoom = lazy(() => import('./rooms/ChimesRoom'));
+const RainRoom = lazy(() => import('./rooms/RainRoom'));
+const NotesRoom = lazy(() => import('./rooms/NotesRoom'));
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMuseum } from '../../../context/MuseumContext';
+import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
 

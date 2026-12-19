@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Repeat } from 'lucide-react';
-import { museumAudio } from '../../../audio/museumAudio';
-import { useMuseum } from '../../../context/MuseumContext';
+import { museumAudio } from '../../audio/museumAudio';
+import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
 
