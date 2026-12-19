@@ -119,7 +119,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
 
     const fillInitialFog = () => {
       fogCtx.globalCompositeOperation = 'source-over';
-      fogCtx.fillStyle = 'rgba(214, 224, 228, 0.52)';
+      fogCtx.fillStyle = 'rgba(222, 230, 235, 0.38)';
       fogCtx.fillRect(0, 0, width, height);
     };
 
@@ -152,7 +152,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
       // Slowly re-condense mist back onto wiped regions every few frames
       if (!prefersReduced && frame % 3 === 0) {
         fogCtx.globalCompositeOperation = 'source-over';
-        fogCtx.fillStyle = 'rgba(206, 218, 224, 0.0095)';
+        fogCtx.fillStyle = 'rgba(220, 228, 234, 0.0068)';
         fogCtx.fillRect(0, 0, width, height);
       }
 
@@ -276,10 +276,10 @@ export default function RainRoom({ onBack }: RainRoomProps) {
       ctx.fill();
 
       // Layer 2: Soft offset fingertip core
-      const coreR = 32 + Math.random() * 8;
+      const coreR = 34 + Math.random() * 8;
       const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR);
-      coreGrad.addColorStop(0, 'rgba(0,0,0,0.42)');
-      coreGrad.addColorStop(0.5, 'rgba(0,0,0,0.18)');
+      coreGrad.addColorStop(0, 'rgba(0,0,0,0.34)');
+      coreGrad.addColorStop(0.55, 'rgba(0,0,0,0.14)');
       coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
@@ -354,13 +354,13 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         lastWipeRef.current = null;
       }}
     >
-      {/* Crisp enlarged window scenery underneath the fogged glass */}
+      {/* Crisp enlarged window scenery underneath the fogged glass (gently lifted & warm so wiped trails feel wet and luminous) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center scale-[1.03]"
         style={{
           backgroundImage: 'url("./assets/footprints/chongqing-twilight.webp")',
-          filter: 'brightness(0.76) saturate(0.95)',
+          filter: 'brightness(0.95) saturate(1.06) contrast(0.95)',
         }}
       />
 
@@ -378,34 +378,34 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         className="pointer-events-none fixed inset-0 z-[3] h-full w-full"
       />
 
-      {/* Top exhibit bar — anchored in matching smoked frosted-glass capsule for high readability over bright mist */}
+      {/* Top exhibit bar — comfortably padded adaptive frosted-glass capsule with generous breathing room */}
       <header
         onPointerDown={(e) => e.stopPropagation()}
         onPointerMove={(e) => e.stopPropagation()}
-        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-5 pb-4 pr-16 sm:px-8"
+        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-5 pb-4 pr-16 sm:px-8"
       >
         <div
           data-testid="rain-header-capsule"
-          className="flex items-center gap-3.5 rounded-full border border-white/22 bg-[#141c24]/68 py-1.5 pr-5 pl-2 shadow-[0_10px_28px_rgba(8,12,18,0.34)] backdrop-blur-xl"
+          className="flex items-center gap-4 rounded-2xl border border-white/22 bg-[#141c24]/68 px-3.5 py-2.5 pr-5 shadow-[0_10px_28px_rgba(8,12,18,0.34)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:py-2.5 sm:pr-6"
         >
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div className="leading-tight">
-            <p className="text-[9.5px] tracking-[0.24em] text-white/65 uppercase">
+          <div className="flex flex-col justify-center gap-0.5 py-0.5">
+            <p className="text-[10px] leading-none tracking-[0.22em] text-white/68 uppercase">
               Exhibit 05 · Rainy Window
             </p>
-            <h1 className="font-museum-serif text-base tracking-[0.14em] text-[#faf6ee]">
+            <h1 className="font-museum-serif text-[15px] leading-snug tracking-[0.14em] text-[#faf6ee]">
               雨窗听音室
             </h1>
           </div>
         </div>
-        <span className="hidden rounded-full border border-white/20 bg-[#141c24]/64 px-3.5 py-1.5 text-[11px] tracking-[0.12em] text-[#f0ebe0] backdrop-blur-xl sm:inline-block">
+        <span className="hidden rounded-full border border-white/20 bg-[#141c24]/64 px-4 py-2 text-[11px] tracking-[0.12em] text-[#f0ebe0] backdrop-blur-xl sm:inline-block">
           划过窗面可擦开雾气
         </span>
       </header>
