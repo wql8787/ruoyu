@@ -34,7 +34,13 @@ export function useMuseumRoute() {
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHash(window.location.hash));
+      setRoute((prev) => {
+        const next = parseHash(window.location.hash);
+        if (prev.page !== next.page) {
+          window.scrollTo(0, 0);
+        }
+        return next;
+      });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);

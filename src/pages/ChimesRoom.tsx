@@ -57,10 +57,20 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ripplesRef = useRef<WaterRipple[]>([]);
+  const litTimerRef = useRef<number | null>(null);
   const selectedRef = useRef(selectedTiles);
   selectedRef.current = selectedTiles;
   const timbreRef = useRef(timbre);
   timbreRef.current = timbre;
+
+  useEffect(() => {
+    return () => {
+      if (litTimerRef.current !== null) {
+        window.clearTimeout(litTimerRef.current);
+        litTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const spawnRipple = useCallback((xNorm: number, yNorm: number, warm = false) => {
     ripplesRef.current.push({
@@ -182,12 +192,17 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
   }, [playing, spawnRipple]);
 
   const handleTileClick = (idx: number) => {
+    museumAudio.unlockFromGesture();
     const col = idx % 4;
     const row = Math.floor(idx / 4);
     museumAudio.playByTimbre(timbre, TILE_NOTES[idx].note, 0.78);
     spawnRipple(0.24 + col * 0.17, 0.28 + row * 0.14, timbre === 'wood');
     setLitTile(idx);
-    window.setTimeout(() => setLitTile((cur) => (cur === idx ? null : cur)), 340);
+    if (litTimerRef.current !== null) window.clearTimeout(litTimerRef.current);
+    litTimerRef.current = window.setTimeout(() => {
+      setLitTile((cur) => (cur === idx ? null : cur));
+      litTimerRef.current = null;
+    }, 340);
 
     setSelectedTiles((prev) => {
       const next = new Set(prev);
@@ -224,6 +239,7 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
           <button
             type="button"
             onClick={onBack}
+            data-testid="room-back-btn"
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#eef5f4] backdrop-blur-md transition-colors hover:border-white/38 hover:bg-white/15"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -245,7 +261,9 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
             <button
               key={t.id}
               type="button"
+              data-timbre={t.id}
               onClick={() => {
+                museumAudio.unlockFromGesture();
                 setTimbre(t.id);
                 museumAudio.playByTimbre(t.id, 4, 0.65);
               }}
@@ -321,6 +339,7 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
+            data-testid="chimes-loop-btn"
             className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/24 bg-white/12 px-5 py-2 text-xs tracking-[0.14em] text-[#f4faf9] backdrop-blur-md transition-colors hover:bg-white/20"
           >
             {playing ? (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowLeft, BookOpen, ChevronRight, Gauge } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, ChevronRight, Gauge, Volume2, VolumeX } from 'lucide-react';
 import { museumAudio } from '../audio/museumAudio';
 
 interface PulseRoomProps {
@@ -79,15 +79,17 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
   const [paperSpeed, setPaperSpeed] = useState<25 | 50>(25);
   const [bpm, setBpm] = useState<number>(72);
   const [sheetOpen, setSheetOpen] = useState<boolean>(true);
+  const [beatSoundOn, setBeatSoundOn] = useState<boolean>(true);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef({ rhythm, paperSpeed, bpm });
-  stateRef.current = { rhythm, paperSpeed, bpm };
+  const stateRef = useRef({ rhythm, paperSpeed, bpm, beatSoundOn });
+  stateRef.current = { rhythm, paperSpeed, bpm, beatSoundOn };
 
   const selectRhythm = (next: RhythmSpec) => {
+    museumAudio.unlockFromGesture();
     setRhythm(next.id);
     setBpm(next.defaultBpm);
-    museumAudio.playHeartbeat(0.6);
+    if (beatSoundOn) museumAudio.playHeartbeat(0.6);
   };
 
   useEffect(() => {
@@ -173,7 +175,7 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
-      const { rhythm: rId, paperSpeed: spd, bpm: curBpm } = stateRef.current;
+      const { rhythm: rId, paperSpeed: spd, bpm: curBpm, beatSoundOn: audioCue } = stateRef.current;
       const pxPerSec = spd === 50 ? 220 : 125;
       const advancePx = prefersReduced ? 0 : Math.max(1, Math.round(dt * pxPerSec));
       const beatPerSec = curBpm / 60;
@@ -186,7 +188,7 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
           phase -= 1;
           beatIndex += 1;
         }
-        if (prevP < 0.35 && phase >= 0.35) {
+        if (audioCue && prevP < 0.35 && phase >= 0.35) {
           museumAudio.playHeartbeat(0.55);
         }
         cursorX = (cursorX + 1) % width;
@@ -266,6 +268,7 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
           <button
             type="button"
             onClick={onBack}
+            data-testid="room-back-btn"
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6c88c]/22 bg-[#261e16]/75 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#ede1cb] backdrop-blur-md transition-colors hover:border-[#e6c88c]/45 hover:bg-[#31261c]"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -385,6 +388,28 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
                   />
                   <span className="w-10 font-mono text-[#f5d590]">{bpm}</span>
                 </label>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    museumAudio.unlockFromGesture();
+                    setBeatSoundOn((v) => !v);
+                  }}
+                  data-testid="pulse-sound-toggle"
+                  aria-pressed={beatSoundOn}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors ${
+                    beatSoundOn
+                      ? 'border-[#e8b96a]/55 bg-[#e8b96a]/18 text-[#ffebc2]'
+                      : 'border-[#e6c88c]/18 bg-[#14100b] text-[#9b8b72] hover:text-[#dfd0b8]'
+                  }`}
+                >
+                  {beatSoundOn ? (
+                    <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  )}
+                  <span>心音提示</span>
+                </button>
               </div>
 
               <p className="text-xs leading-6 text-[#b9a98f]">{currentSpec.summary}</p>

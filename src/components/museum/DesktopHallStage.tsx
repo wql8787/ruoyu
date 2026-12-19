@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useMuseum } from '../../context/MuseumContext';
 import { SunbeamDustCanvas } from './SunbeamDustCanvas';
 import { AmberEcgVessel } from './vessels/AmberEcgVessel';
@@ -13,63 +13,23 @@ interface DesktopHallStageProps {
   onNavigate: (hash: string) => void;
 }
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
-function computeLightingStyle(sunProgress: number) {
-  // Piecewise smooth interpolation:
-  // 0.16 (Morning) -> 0.52 (Golden Afternoon) -> 0.88 (Blue Night)
-  let brightness = 1.01;
-  let saturate = 1.04;
-  let contrast = 1.0;
-  let tintRgba = 'rgba(255, 222, 162, 0.12)';
-  let nightVeilOpacity = 0;
-
-  if (sunProgress <= 0.52) {
-    const t = Math.max(0, Math.min(1, (sunProgress - 0.14) / (0.52 - 0.14)));
-    brightness = lerp(1.03, 1.01, t);
-    saturate = lerp(0.95, 1.05, t);
-    contrast = lerp(0.99, 1.01, t);
-    const r = Math.round(lerp(245, 255, t));
-    const g = Math.round(lerp(240, 218, t));
-    const b = Math.round(lerp(236, 152, t));
-    const a = lerp(0.11, 0.13, t);
-    tintRgba = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
-    nightVeilOpacity = 0;
-  } else {
-    const t = Math.max(0, Math.min(1, (sunProgress - 0.52) / (0.9 - 0.52)));
-    brightness = lerp(1.01, 0.76, t);
-    saturate = lerp(1.05, 0.9, t);
-    contrast = lerp(1.01, 1.05, t);
-    const r = Math.round(lerp(255, 26, t));
-    const g = Math.round(lerp(218, 44, t));
-    const b = Math.round(lerp(152, 78, t));
-    const a = lerp(0.13, 0.34, t);
-    tintRgba = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
-    nightVeilOpacity = t * 0.28;
-  }
-
-  return {
-    filter: `brightness(${brightness.toFixed(3)}) saturate(${saturate.toFixed(3)}) contrast(${contrast.toFixed(3)})`,
-    tintRgba,
-    nightVeilOpacity,
-  };
-}
-
 /**
  * Desktop 16:9 Interactive Glass Museum Stage (>= 768px).
- * Displays all 7 layered transparent glass vessels in a single viewport with
- * zero scrollbars, zero clipping, seamless matte wall surround, and live sunbeam dust.
+ * Layered optical rendering architecture:
+ *   Layer 0: Surround + stage-bg.webp (filtered by light.stageBgFilter)
+ *   Layer 1: Secondary Wall & Plinth Illumination (daytime directional wash +
+ *            nighttime amber light bleeding from 02_amber_ecg onto wall, stone shelf,
+ *            neighboring 03_prism left side, and 06_message_bottle bridge)
+ *   Layer 2: 7 Glass Vessels (each separates inherent WebP filter from emissive overlays)
+ *   Layer 3: SunbeamDustCanvas (daytime sunbeam shaft, dust motes, night cursor micro-refraction)
  */
 export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
-  const { sunProgress } = useMuseum();
+  const { light } = useMuseum();
   const pointerRef = useRef({ x: 0.5, y: 0.5, active: false });
-
-  const lighting = useMemo(() => computeLightingStyle(sunProgress), [sunProgress]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     pointerRef.current = {
       x: (e.clientX - rect.left) / rect.width,
       y: (e.clientY - rect.top) / rect.height,
@@ -81,32 +41,49 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
     pointerRef.current.active = false;
   };
 
+  const nf = light.nightFactor;
+  const df = light.duskFactor;
+  const bleedStrength = Math.max(0, light.amberNightLampStrength - 0.14);
+  const { r: ar, g: ag, b: ab } = light.ambientRgb;
+
   return (
     <div
       className="relative flex h-dvh w-screen items-center justify-center overflow-hidden"
-      style={{
-        background:
-          'linear-gradient(90deg, #5d5e51 0%, #7d7f71 22%, #9a998b 33%, #787b6d 56%, #666a5e 82%, #63665a 100%)',
-        filter: lighting.filter,
-        transition: 'filter 0.45s ease',
-      }}
+      data-light-phase={light.phase}
+      data-night-factor={nf.toFixed(3)}
+      data-direct-sun={light.directSunStrength.toFixed(3)}
     >
-      {/* Seamless bottom plinth continuation when viewport is taller than 16:9 (e.g. 1440x900) */}
+      {/* Seamless matte wall surround — filtered strictly on background layer (never dimming emissives!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[12dvh]"
+        className="pointer-events-none absolute inset-0 z-0 transition-[filter] duration-500 ease-out"
         style={{
           background:
-            'linear-gradient(90deg, #d7d2ca 0%, #cfc9c0 49.8%, #57594e 50.1%, #57594e 69.5%, #7d7c73 70%, #737269 100%)',
+            'linear-gradient(90deg, #5d5e51 0%, #7d7f71 22%, #9a998b 33%, #787b6d 56%, #666a5e 82%, #63665a 100%)',
+          filter: light.stageBgFilter,
         }}
       />
 
-      {/* Seamless atmospheric color-temperature surround tint */}
+      {/* Seamless bottom plinth continuation when viewport is taller than 16:9 (e.g. 1440x900) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] transition-colors duration-500"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[12dvh] transition-[filter] duration-500 ease-out"
         style={{
-          background: `radial-gradient(ellipse 90% 80% at 30% 15%, ${lighting.tintRgba}, transparent 75%)`,
+          background:
+            'linear-gradient(90deg, #d7d2ca 0%, #cfc9c0 49.8%, #57594e 50.1%, #57594e 69.5%, #7d7c73 70%, #737269 100%)',
+          filter: light.stageBgFilter,
+        }}
+      />
+
+      {/* Ambient atmospheric color-temperature surround tint (matches stage interior seamlessly top & bottom) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] transition-all duration-500"
+        style={{
+          background:
+            nf > 0.3
+              ? `radial-gradient(ellipse 68% 62% at 18% 12%, rgba(122, 166, 224, ${(nf * 0.22).toFixed(3)}) 0%, rgba(28, 46, 78, ${(nf * 0.28).toFixed(3)}) 56%, rgba(12, 20, 36, ${(nf * 0.36).toFixed(3)}) 100%)`
+              : `radial-gradient(ellipse 90% 80% at 28% 14%, rgba(${ar}, ${ag}, ${ab}, ${(0.14 + df * 0.14).toFixed(3)}), transparent 76%)`,
         }}
       />
 
@@ -118,24 +95,83 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         className="relative z-10 aspect-[16/9] w-[min(100vw,177.7778dvh)] max-h-dvh max-w-full overflow-hidden"
         data-testid="desktop-stage"
       >
-        {/* Base empty plinth exhibition room */}
+        {/* Layer 0: Base empty plinth exhibition room with dedicated background light filter */}
         <img
           src="./assets/museum/stage-bg.webp"
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover transition-[filter] duration-500 ease-out select-none"
+          style={{ filter: light.stageBgFilter }}
         />
 
-        {/* Delicate temperature glaze over stage background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5] transition-all duration-500"
-          style={{
-            background: `linear-gradient(132deg, ${lighting.tintRgba} 0%, transparent 62%, rgba(18, 28, 46, ${lighting.nightVeilOpacity.toFixed(3)}) 100%)`,
-          }}
-        />
+        {/* Layer 1: Dynamic Secondary Wall & Plinth Illumination (above stage-bg, below all 7 vessels) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6]">
+          {/* Subtle atmospheric temperature glaze on wall (dusk tangerine / night pale blue moonlight) */}
+          <div
+            className="absolute inset-0 transition-all duration-500"
+            style={{
+              background:
+                nf > 0.3
+                  ? `radial-gradient(ellipse 64% 58% at 18% 12%, rgba(122, 166, 224, ${(nf * 0.22).toFixed(3)}) 0%, rgba(28, 46, 78, ${(nf * 0.28).toFixed(3)}) 56%, rgba(12, 20, 36, ${(nf * 0.34).toFixed(3)}) 100%)`
+                  : `linear-gradient(132deg, rgba(${ar}, ${ag}, ${ab}, ${(0.1 + df * 0.16).toFixed(3)}) 0%, transparent 65%)`,
+            }}
+          />
 
+          {/* Neighbor Light Bleeding from 02_amber_ecg onto back wall, stone shelf, 03_prism left edge, and 06_message_bottle bridge */}
+          {bleedStrength > 0.02 && (
+            <div
+              data-testid="amber-light-bleed"
+              className="absolute inset-0 transition-opacity duration-200"
+              style={{
+                opacity: `calc(${Math.min(1, bleedStrength * 1.15).toFixed(3)} * (0.84 + var(--amber-pulse, 0) * 0.22))`,
+                mixBlendMode: 'screen',
+              }}
+            >
+              {/* 1. Back grey-green wall warm amber radiosity behind 02_amber_ecg */}
+              <div
+                className="absolute"
+                style={{
+                  left: '44%',
+                  top: '14%',
+                  width: '32%',
+                  height: '44%',
+                  background:
+                    'radial-gradient(ellipse 56% 52% at 46% 54%, rgba(255, 168, 68, 0.44) 0%, rgba(232, 128, 38, 0.2) 45%, transparent 78%)',
+                  filter: 'blur(18px)',
+                }}
+              />
+              {/* 2. Stone floating shelf surface illumination directly under 02_amber_ecg & spilling right toward 03_prism */}
+              <div
+                className="absolute"
+                style={{
+                  left: '48%',
+                  top: '39%',
+                  width: '33%',
+                  height: '12%',
+                  background:
+                    'radial-gradient(ellipse 64% 56% at 34% 46%, rgba(255, 186, 88, 0.52) 0%, rgba(242, 142, 46, 0.26) 46%, rgba(226, 122, 34, 0.08) 76%, transparent 94%)',
+                  filter: 'blur(10px)',
+                }}
+              />
+              {/* 3. Subtle downward warm spillover grazing the mid-right acrylic shelf & 06_message_bottle top */}
+              <div
+                className="absolute"
+                style={{
+                  left: '58%',
+                  top: '46%',
+                  width: '18%',
+                  height: '24%',
+                  background:
+                    'radial-gradient(ellipse 54% 56% at 50% 42%, rgba(252, 174, 78, 0.26) 0%, rgba(226, 132, 44, 0.09) 55%, transparent 84%)',
+                  filter: 'blur(14px)',
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Layer 2: All 7 Glass Vessels (inherent layer darkened by nightFactor; emissives live outside!) */}
         {/* 1. Cloche — Upper-left walnut square pedestal */}
         <div
           className="absolute z-[14] -translate-x-1/2"
@@ -192,9 +228,9 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
           <TerrariumVessel onOpenNotes={() => onNavigate('#/notes')} />
         </div>
 
-        {/* Slanted sunbeam & drifting dust motes canvas (above vessels, pointer-events: none) */}
+        {/* Layer 3: Slanted daytime sunbeam, drifting dust motes & night cursor micro-refraction */}
         <div className="pointer-events-none absolute inset-0 z-[25]">
-          <SunbeamDustCanvas sunProgress={sunProgress} pointerRef={pointerRef} />
+          <SunbeamDustCanvas light={light} pointerRef={pointerRef} />
         </div>
       </main>
     </div>

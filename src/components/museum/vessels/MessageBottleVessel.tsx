@@ -1,7 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { museumAudio } from '../../../audio/museumAudio';
+import { useMuseum } from '../../../context/MuseumContext';
 import { MUSEUM_OWNER } from '../../../data/museum';
+import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface MessageBottleVesselProps {
@@ -11,15 +13,28 @@ interface MessageBottleVesselProps {
 
 /**
  * Vessel 06 — 软木塞信封瓶
- * - Hover: floats gently 2px up with a warm specular glint across the wax seal.
- * - Click bottle: copies email with woody stamp sound & stamps a fading circular postmark seal.
- * - Click micro-tag: opens cotton-paper letter modal.
+ * - Daytime: dynamic directional shadow + sunAngle-aligned wax seal specular glint.
+ * - Nighttime: settles into cool shadow while upper shoulder catches faint warm-amber
+ *   grazing light borrowed from 02_amber_ecg above.
+ * - Click: woody stamp sound, brief warm seal flash + subtle elastic cork pop bounce,
+ *   copies email cleanly (with execCommand fallback) and resets stamp on rapid clicks with zero ghosting.
  */
 export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageBottleVesselProps) {
+  const { light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [stampKey, setStampKey] = useState(0);
   const [glintKey, setGlintKey] = useState(0);
+  const [corkPopKey, setCorkPopKey] = useState(0);
+  const [flashActive, setFlashActive] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   const handleMouseEnter = () => {
     setHovered(true);
@@ -28,30 +43,55 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
 
   const handleCopyClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    museumAudio.unlockFromGesture();
     museumAudio.playStamp();
+
+    // Robust clipboard copy with textarea execCommand fallback
+    let copiedOk = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(MUSEUM_OWNER.email);
-      } else {
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+    if (!copiedOk) {
+      try {
         const ta = document.createElement('textarea');
         ta.value = MUSEUM_OWNER.email;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
+      } catch {
+        // Ignore restricted clipboard environment
       }
-    } catch {
-      // Clipboard fallback ignored silently
     }
+
+    // Increment unique key so rapid consecutive clicks cleanly restart stamp & cork bounce without ghosting
     setStampKey((k) => k + 1);
+    setCorkPopKey((k) => k + 1);
+    setFlashActive(true);
+
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlashActive(false);
+      flashTimerRef.current = null;
+    }, 420);
+
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
       setStampKey(0);
       timerRef.current = null;
-    }, 2000);
+    }, 1950);
   };
+
+  const nf = light.nightFactor;
 
   return (
     <div
@@ -69,42 +109,73 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
         }
       }}
       data-vessel="message-bottle"
+      data-stamp-count={stampKey}
     >
-      {/* Contact shadow */}
+      {/* Dynamic directional contact shadow */}
       <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[12%] h-[5%] w-[78%] transition-transform duration-300"
-        style={{ transform: hovered ? 'scale(0.95)' : 'scale(1)' }}
+        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[12%] h-[5%] w-[78%]"
         aria-hidden="true"
       />
 
-      {/* Bottle floats up 2px on hover */}
+      {/* Bottle floats gently up 2px on hover + elastic cork bounce on stamp */}
       <div
         className="relative z-10 cursor-pointer transition-transform duration-300 ease-out"
         style={{ transform: hovered ? 'translateY(-2px)' : 'translateY(0)' }}
       >
-        <img
-          src="./assets/museum/06_message_bottle.webp"
-          alt="软木塞信封瓶"
-          draggable={false}
-          className="pointer-events-none block h-auto w-full"
-        />
+        <div key={`cork-${corkPopKey}`} className={corkPopKey > 0 ? 'cork-pop-active' : ''}>
+          <VesselBaseImage src="./assets/museum/06_message_bottle.webp" alt="软木塞信封瓶" />
 
-        {/* Warm glint sweeping across wax seal on hover */}
-        {glintKey > 0 && (
-          <div
-            key={glintKey}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[53%] left-[34%] z-20 h-[16%] w-[34%] overflow-hidden rounded-full"
-          >
+          {/* Nighttime subtle warm-amber shoulder rim glow borrowed from 02_amber_ecg above */}
+          {nf > 0.1 && (
             <div
-              className="seal-glint-active h-full w-1/2"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200"
               style={{
+                opacity: `calc(${(nf * 0.72).toFixed(3)} * (0.82 + var(--amber-pulse, 0) * 0.24))`,
+                mixBlendMode: 'screen',
                 background:
-                  'linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.85), transparent)',
+                  'radial-gradient(ellipse 74% 34% at 44% 18%, rgba(255, 186, 94, 0.56) 0%, rgba(235, 148, 56, 0.18) 52%, transparent 82%)',
+                maskImage: 'url("./assets/museum/06_message_bottle.webp")',
+                maskSize: '100% 100%',
+                maskRepeat: 'no-repeat',
+                WebkitMaskImage: 'url("./assets/museum/06_message_bottle.webp")',
+                WebkitMaskSize: '100% 100%',
+                WebkitMaskRepeat: 'no-repeat',
               }}
             />
-          </div>
-        )}
+          )}
+
+          {/* Brief gentle warm glow flash on stamp click */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+            style={{
+              opacity: flashActive ? 0.85 : 0,
+              mixBlendMode: 'screen',
+              background:
+                'radial-gradient(circle at 50% 54%, rgba(255, 224, 158, 0.68) 0%, rgba(244, 174, 86, 0.22) 48%, transparent 76%)',
+            }}
+          />
+
+          {/* Warm glint sweeping across wax seal on hover (angle responds to sunAngle) */}
+          {glintKey > 0 && (
+            <div
+              key={glintKey}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[53%] left-[34%] z-20 h-[16%] w-[34%] overflow-hidden rounded-full"
+            >
+              <div
+                className="seal-glint-active h-full w-1/2"
+                style={{
+                  background:
+                    nf > 0.65
+                      ? 'linear-gradient(90deg, transparent, rgba(255, 214, 152, 0.62), transparent)'
+                      : 'linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.88), transparent)',
+                }}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Vector circular postmark seal stamped onto bottle center when copied */}
         {stampKey > 0 && (
@@ -114,7 +185,7 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
             aria-live="polite"
             className="stamp-seal-anim pointer-events-none absolute top-[48%] left-1/2 z-30 flex h-[32%] w-[70%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
           >
-            <div className="flex aspect-square w-full max-w-[78px] flex-col items-center justify-center rounded-full border-[1.5px] border-[#b4533c]/90 bg-[#faf4e8]/88 text-[#8f3825] shadow-sm backdrop-blur-[2px]">
+            <div className="flex aspect-square w-full max-w-[78px] flex-col items-center justify-center rounded-full border-[1.5px] border-[#b4533c]/90 bg-[#faf4e8]/90 text-[#8f3825] shadow-sm backdrop-blur-[2px]">
               <div className="flex h-[84%] w-[84%] flex-col items-center justify-center rounded-full border border-dashed border-[#b4533c]/75">
                 <Check className="h-4 w-4" strokeWidth={2} />
                 <span className="mt-0.5 text-[9px] tracking-[0.16em]">已复制</span>

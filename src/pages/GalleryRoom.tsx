@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { GALLERY_PIECES, type GalleryPiece } from '../data/museum';
 
 interface GalleryRoomProps {
@@ -103,6 +103,21 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
     filter === 'all' ? true : item.group === filter
   );
 
+  const stepSelected = useCallback(
+    (delta: number) => {
+      setSelected((cur) => {
+        if (!cur || visiblePieces.length === 0) return cur;
+        const idx = visiblePieces.findIndex((p) => p.id === cur.id);
+        const nextIdx =
+          idx === -1
+            ? 0
+            : ((idx + delta) % visiblePieces.length + visiblePieces.length) % visiblePieces.length;
+        return visiblePieces[nextIdx];
+      });
+    },
+    [visiblePieces]
+  );
+
   useEffect(() => {
     if (!selected) return;
     let cancelled = false;
@@ -116,13 +131,20 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelected(null);
+      else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepSelected(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepSelected(-1);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       cancelled = true;
       window.removeEventListener('keydown', onKey);
     };
-  }, [selected]);
+  }, [selected, stepSelected]);
 
   return (
     <div
@@ -144,6 +166,7 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
             <button
               type="button"
               onClick={onBack}
+              data-testid="room-back-btn"
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#f2ede3] backdrop-blur-md transition-colors hover:border-white/36 hover:bg-white/14"
             >
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -293,8 +316,35 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
 
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              stepSelected(-1);
+            }}
+            aria-label="上一张作品"
+            data-testid="lightbox-prev"
+            className="fixed top-1/2 left-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/22 bg-black/38 text-white/85 backdrop-blur-md transition-colors hover:bg-black/60 sm:left-6"
+          >
+            <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              stepSelected(1);
+            }}
+            aria-label="下一张作品"
+            data-testid="lightbox-next"
+            className="fixed top-1/2 right-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/22 bg-black/38 text-white/85 backdrop-blur-md transition-colors hover:bg-black/60 sm:right-6"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
+          </button>
+
           <div
             onClick={(e) => e.stopPropagation()}
+            data-selected-id={selected.id}
             className="flex max-h-[88dvh] max-w-4xl flex-col items-center"
           >
             <img
