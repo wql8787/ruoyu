@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Droplets, Sprout } from 'lucide-react';
 import { useMuseum } from '../context/MuseumContext';
 import { MUSEUM_OWNER } from '../data/museum';
-import { SproutSvg } from '../components/museum/SproutSvg';
+import { SproutSvg } from '../components/hall/SproutSvg';
 
 interface NotesRoomProps {
   onBack: () => void;
