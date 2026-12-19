@@ -4,12 +4,17 @@ import { Dices, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 
 type PoolId = 'slack' | 'rescue' | 'chaos';
 
+interface DefaultPoolOption {
+  label: string;
+  shortLabel: string;
+}
+
 interface PoolConfig {
   id: PoolId;
   name: string;
-  desc: string;
+  heading: string;
   accent: string;
-  defaultItems: string[];
+  defaultItems: DefaultPoolOption[];
 }
 
 const STORAGE_KEY = 'doki_decider_pools_v1';
@@ -18,41 +23,45 @@ const POOLS: PoolConfig[] = [
   {
     id: 'slack',
     name: '摸鱼 / 晚饭',
-    desc: '下班/下实习后的正事：到底干嘛',
+    heading: '晚上到底干嘛',
     accent: '#ff4d79',
     defaultItems: [
-      '自调米酒+橙汁+百香果',
-      '看一集狄仁杰下饭',
-      '去杜比厅看场电影',
-      '骑电瓶车漫无目的兜风',
-      '早点洗洗睡',
-      '随便点个外卖',
+      { label: '自调米酒+橙汁+百香果', shortLabel: '米酒橙汁' },
+      { label: '看一集狄仁杰下饭', shortLabel: '看狄仁杰' },
+      { label: '去杜比厅看场电影', shortLabel: '杜比厅电影' },
+      { label: '骑电瓶车漫无目的兜风', shortLabel: '电瓶车兜风' },
+      { label: '早点洗洗睡', shortLabel: '早点睡' },
+      { label: '随便点个外卖', shortLabel: '点外卖' },
     ],
   },
   {
     id: 'rescue',
     name: '正经救命',
-    desc: '良心突然痛了一下的时候按这里',
+    heading: '良心痛了按这里',
     accent: '#3b82f6',
     defaultItems: [
-      '刷 20 道护考题',
-      '去健身房坡度快走 30 分钟',
-      '打开杂物堆写半篇草稿',
-      '清理桌面垃圾文件',
+      { label: '刷 20 道护考题', shortLabel: '刷20道题' },
+      { label: '去健身房坡度快走 30 分钟', shortLabel: '快走30分' },
+      { label: '打开杂物堆写半篇草稿', shortLabel: '写半篇稿' },
+      { label: '清理桌面垃圾文件', shortLabel: '清桌面' },
     ],
   },
   {
     id: 'chaos',
     name: '乱来挑战',
-    desc: '没啥用但做完还挺爽的小事',
+    heading: '没用但挺爽的小事',
     accent: '#a855f7',
     defaultItems: [
-      '整理收藏夹里吃灰的 3 个链接',
-      '给没发过的老照片挑一张出来',
-      '关掉手机发呆 10 分钟',
+      { label: '整理收藏夹里吃灰的 3 个链接', shortLabel: '清收藏夹' },
+      { label: '给没发过的老照片挑一张出来', shortLabel: '挑老照片' },
+      { label: '关掉手机发呆 10 分钟', shortLabel: '发呆10分' },
     ],
   },
 ];
+
+const SHORT_LABEL_MAP: Record<string, string> = Object.fromEntries(
+  POOLS.flatMap((pool) => pool.defaultItems.map((it) => [it.label, it.shortLabel]))
+);
 
 const SLICE_PALETTE = [
   '#ff85a2',
@@ -79,9 +88,9 @@ type PoolsState = Record<PoolId, string[]>;
 
 function getDefaultPools(): PoolsState {
   return {
-    slack: [...POOLS[0].defaultItems],
-    rescue: [...POOLS[1].defaultItems],
-    chaos: [...POOLS[2].defaultItems],
+    slack: POOLS[0].defaultItems.map((it) => it.label),
+    rescue: POOLS[1].defaultItems.map((it) => it.label),
+    chaos: POOLS[2].defaultItems.map((it) => it.label),
   };
 }
 
@@ -254,7 +263,7 @@ export function DeciderPanel() {
     if (spinning) return;
     setPools((prev) => ({
       ...prev,
-      [poolId]: [...activePool.defaultItems],
+      [poolId]: activePool.defaultItems.map((it) => it.label),
     }));
     setWinner(null);
     setRemark(null);
@@ -291,7 +300,7 @@ export function DeciderPanel() {
               DECIDER · 命运瞎转盘
             </div>
             <h2 className="mt-0.5 text-base font-bold text-[#1d1d1f]">
-              {activePool.name} · {activePool.desc}
+              {activePool.heading}
             </h2>
           </div>
           {drawCount > 0 && (
@@ -379,7 +388,7 @@ export function DeciderPanel() {
                       pointerEvents: 'none',
                     }}
                   >
-                    {shortenLabel(slice.label, items.length > 8 ? 5 : 6)}
+                    {SHORT_LABEL_MAP[slice.label] ?? shortenLabel(slice.label, items.length > 8 ? 5 : 6)}
                   </text>
                 </g>
               ))}
@@ -536,7 +545,7 @@ export function DeciderPanel() {
         </div>
 
         <div className="mt-4 rounded-2xl border border-[#1d1d1f]/6 bg-white/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#6e6e73]">
-          灵感来自旧版仓库里那个中二到极点的《命运星盘》——把黑紫星空和“揭示指引”拆掉，换成能自己塞夜宵的樱花玻璃转盘。
+          灵感来自旧版 blog.doki.top 里那个中二到极点的《命运星盘》——把黑紫星空和“揭示指引”拆掉，换成能自己塞夜宵的樱花玻璃转盘。
         </div>
       </div>
     </div>
