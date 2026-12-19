@@ -225,9 +225,9 @@ export function GalleryPage({
                   aria-label={`查看《${work.title}》海报大图与短评`}
                   className="doki-paper doki-lift group flex cursor-pointer flex-col overflow-hidden rounded-[22px]"
                 >
-                  {/* Portrait Key Visual Poster (3:4, object-top prevents head cropping) */}
+                  {/* Portrait Key Visual Poster (5:7 matches standard anime B2 poster ratio, object-top prevents head cropping) */}
                   <div
-                    className="relative aspect-[3/4] w-full overflow-hidden"
+                    className="relative aspect-[5/7] w-full overflow-hidden"
                     style={{
                       background: `linear-gradient(145deg, ${work.colors[0]} 0%, ${work.colors[1]} 100%)`,
                     }}
