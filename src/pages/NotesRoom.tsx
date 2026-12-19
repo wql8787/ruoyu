@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Droplets, Sprout } from 'lucide-react';
 import { useMuseum } from '../context/MuseumContext';
 import { MUSEUM_OWNER } from '../data/museum';
@@ -28,6 +28,16 @@ export default function NotesRoom({ onBack }: NotesRoomProps) {
   const [misted, setMisted] = useState(false);
   const [posts, setPosts] = useState<RemotePost[]>([]);
   const [checkedRemote, setCheckedRemote] = useState(false);
+  const mistTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (mistTimerRef.current !== null) {
+        window.clearTimeout(mistTimerRef.current);
+        mistTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const isLocal =
@@ -79,7 +89,11 @@ export default function NotesRoom({ onBack }: NotesRoomProps) {
   const handleWater = () => {
     waterSprout();
     setMisted(true);
-    window.setTimeout(() => setMisted(false), 1100);
+    if (mistTimerRef.current !== null) window.clearTimeout(mistTimerRef.current);
+    mistTimerRef.current = window.setTimeout(() => {
+      setMisted(false);
+      mistTimerRef.current = null;
+    }, 1100);
   };
 
   return (
@@ -89,6 +103,7 @@ export default function NotesRoom({ onBack }: NotesRoomProps) {
           <button
             type="button"
             onClick={onBack}
+            data-testid="room-back-btn"
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#282c25]/15 bg-white/70 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#2c3129] backdrop-blur-md transition-colors hover:border-[#282c25]/32 hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />

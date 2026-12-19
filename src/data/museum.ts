@@ -228,17 +228,19 @@ export const GALLERY_PIECES: GalleryPiece[] = [
   },
 ];
 
-export type SunPresetId = 'morning' | 'afternoon' | 'night';
+export type SunPresetId = 'morning' | 'afternoon' | 'dusk' | 'night';
 
 export const SUN_PRESETS: Record<SunPresetId, { progress: number; label: string }> = {
   morning: { progress: 0.16, label: '晨曦' },
-  afternoon: { progress: 0.52, label: '黄金午后' },
-  night: { progress: 0.88, label: '微蓝夜幕' },
+  afternoon: { progress: 0.5, label: '黄金午后' },
+  dusk: { progress: 0.78, label: '黄昏夕照' },
+  night: { progress: 0.94, label: '微蓝夜幕' },
 };
 
 export function getSunPresetFromProgress(p: number): SunPresetId {
-  if (p < 0.34) return 'morning';
+  if (p < 0.28) return 'morning';
   if (p < 0.7) return 'afternoon';
+  if (p < 0.85) return 'dusk';
   return 'night';
 }
 
@@ -248,20 +250,21 @@ export function getInitialSunProgress(): number {
     const presetParam = params.get('light');
     if (presetParam === 'morning') return SUN_PRESETS.morning.progress;
     if (presetParam === 'afternoon') return SUN_PRESETS.afternoon.progress;
+    if (presetParam === 'dusk') return SUN_PRESETS.dusk.progress;
     if (presetParam === 'night') return SUN_PRESETS.night.progress;
     const raw = params.get('sun');
     if (raw !== null) {
       const parsed = Number(raw);
-      if (Number.isFinite(parsed)) return Math.max(0.04, Math.min(0.96, parsed));
+      if (Number.isFinite(parsed)) return Math.max(0.02, Math.min(0.98, parsed));
     }
   } catch {
     // Ignore URL errors
   }
   const now = new Date();
   const h = now.getHours() + now.getMinutes() / 60;
-  // Map 06:00 -> 0.12 (dawn), 14:00 -> 0.52 (golden afternoon), 21:00 -> 0.86 (blue night)
-  if (h >= 6 && h <= 22) {
-    return Math.max(0.08, Math.min(0.92, 0.1 + ((h - 6) / 16) * 0.8));
+  // Map 06:00 -> 0.12 (morning), 14:00 -> 0.50 (golden afternoon), 18:30 -> 0.78 (dusk), 21:00+ -> 0.94 (blue night)
+  if (h >= 6 && h <= 21) {
+    return Math.max(0.06, Math.min(0.94, 0.08 + ((h - 6) / 15) * 0.86));
   }
-  return 0.88;
+  return 0.94;
 }

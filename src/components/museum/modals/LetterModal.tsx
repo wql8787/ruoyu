@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Github, Mail, MessageSquare, X } from 'lucide-react';
 import { museumAudio } from '../../../audio/museumAudio';
 import { MUSEUM_OWNER } from '../../../data/museum';
@@ -14,6 +14,16 @@ interface LetterModalProps {
  */
 export function LetterModal({ open, onClose }: LetterModalProps) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -27,14 +37,39 @@ export function LetterModal({ open, onClose }: LetterModalProps) {
   if (!open) return null;
 
   const handleCopy = async () => {
+    museumAudio.unlockFromGesture();
     museumAudio.playStamp();
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(MUSEUM_OWNER.email);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(MUSEUM_OWNER.email);
+        ok = true;
+      }
     } catch {
-      // Ignore fallback
+      ok = false;
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = MUSEUM_OWNER.email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        // Ignore restricted clipboard environment
+      }
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 1800);
   };
 
   return (

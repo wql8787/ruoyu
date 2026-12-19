@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { museumAudio } from '../audio/museumAudio';
 import {
   getInitialSunProgress,
@@ -8,6 +16,12 @@ import {
   type MuseumTrack,
   type SunPresetId,
 } from '../data/museum';
+import {
+  applyLightPhysicsCssVars,
+  clamp,
+  computeLightPhysics,
+  type LightPhysicsState,
+} from '../physics/lightPhysics';
 
 const SPROUT_STORAGE_KEY = 'ruoyu_museum_sprout_v1';
 
@@ -17,23 +31,57 @@ export interface SproutRecord {
   lastWateredIso: string | null;
 }
 
+function isValidPastOrPresentIso(value: unknown, nowMs: number): value is string {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  const ts = Date.parse(value);
+  if (!Number.isFinite(ts)) return false;
+  // Reject wildly invalid or future dates (grace margin 60s for clock skew)
+  if (ts > nowMs + 60_000 || ts < Date.UTC(2020, 0, 1)) return false;
+  return true;
+}
+
 function loadSproutRecord(): SproutRecord {
-  const nowIso = new Date().toISOString();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
   try {
     const raw = window.localStorage.getItem(SPROUT_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SproutRecord>;
-      if (typeof parsed.firstVisitIso === 'string') {
-        return {
-          firstVisitIso: parsed.firstVisitIso,
-          waterCount: typeof parsed.waterCount === 'number' ? parsed.waterCount : 0,
-          lastWateredIso: typeof parsed.lastWateredIso === 'string' ? parsed.lastWateredIso : null,
+      const parsed = JSON.parse(raw) as Record<string, unknown> | null;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const validFirst = isValidPastOrPresentIso(parsed.firstVisitIso, nowMs)
+          ? parsed.firstVisitIso
+          : nowIso;
+        const rawCount = parsed.waterCount;
+        const validCount =
+          typeof rawCount === 'number' && Number.isFinite(rawCount) && rawCount >= 0
+            ? Math.min(99999, Math.floor(rawCount))
+            : 0;
+        const validLast = isValidPastOrPresentIso(parsed.lastWateredIso, nowMs)
+          ? parsed.lastWateredIso
+          : null;
+        const sanitized: SproutRecord = {
+          firstVisitIso: validFirst,
+          waterCount: validCount,
+          lastWateredIso: validLast,
         };
+        if (
+          sanitized.firstVisitIso !== parsed.firstVisitIso ||
+          sanitized.waterCount !== parsed.waterCount ||
+          sanitized.lastWateredIso !== parsed.lastWateredIso
+        ) {
+          try {
+            window.localStorage.setItem(SPROUT_STORAGE_KEY, JSON.stringify(sanitized));
+          } catch {
+            // Ignore write errors
+          }
+        }
+        return sanitized;
       }
     }
   } catch {
-    // Ignore storage error
+    // Corrupted JSON or disabled storage -> recover cleanly below
   }
+
   const initial: SproutRecord = {
     firstVisitIso: nowIso,
     waterCount: 0,
@@ -42,23 +90,25 @@ function loadSproutRecord(): SproutRecord {
   try {
     window.localStorage.setItem(SPROUT_STORAGE_KEY, JSON.stringify(initial));
   } catch {
-    // Ignore
+    // Ignore storage error
   }
   return initial;
 }
 
 export interface MuseumContextValue {
-  // Lighting
+  // Unified Light Physics
   sunProgress: number;
   sunPreset: SunPresetId;
+  light: LightPhysicsState;
   setSunProgress: (p: number) => void;
+  setSunTarget: (p: number) => void;
   cycleSunPreset: () => void;
 
-  // Audio mute
+  // Audio mute (ONLY driven by global speaker HUD / explicit unmute)
   muted: boolean;
   toggleMute: () => void;
 
-  // Music player (7 local mp3 tracks)
+  // Music player (7 local mp3 tracks, singleton HTMLAudioElement)
   tracks: MuseumTrack[];
   currentTrackIndex: number;
   currentTrack: MuseumTrack;
@@ -72,9 +122,10 @@ export interface MuseumContextValue {
   seekTo: (seconds: number) => void;
   seekByRatio: (ratio: number) => void;
 
-  // Heartbeat state (shared between Amber ECG vessel)
+  // Heartbeat state & light-bleeding coupling
   bpm: number;
   boostBpm: (delta?: number) => void;
+  emitHeartPulse: (intensity?: number) => void;
 
   // Recorded wind chime melody (for Repeat button on basin)
   lastMelody: number[];
@@ -90,10 +141,16 @@ export interface MuseumContextValue {
 const MuseumContext = createContext<MuseumContextValue | null>(null);
 
 export function MuseumProvider({ children }: { children: React.ReactNode }) {
-  const [sunProgress, setSunProgressState] = useState<number>(() => getInitialSunProgress());
-  const [muted, setMuted] = useState<boolean>(true);
+  const initialSun = useMemo(() => getInitialSunProgress(), []);
+  const [sunProgress, setSunProgressState] = useState<number>(initialSun);
+  const sunCurrentRef = useRef<number>(initialSun);
+  const sunTargetRef = useRef<number>(initialSun);
+  const sunAnimRafRef = useRef<number>(0);
 
-  // Music player
+  const [muted, setMutedState] = useState<boolean>(true);
+  const mutedRef = useRef<boolean>(true);
+
+  // Music player (strictly singleton HTMLAudioElement)
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -103,86 +160,165 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
   // Heartbeat BPM (baseline 62, rises up to 128 on interaction, decays back smoothly)
   const [bpm, setBpm] = useState(62);
   const targetBpmRef = useRef(62);
+  const pulseDecayTimerRef = useRef<number | null>(null);
 
   // Recorded melody from brushing the water basin chimes
   const [lastMelody, setLastMelody] = useState<number[]>([0, 2, 4, 5, 7]);
 
-  // Sprout growth state
+  // Sprout growth state (corrupted/future-date resilient)
   const [sprout, setSprout] = useState<SproutRecord>(() => loadSproutRecord());
 
-  // Sync CSS variable --sun-progress onto :root
-  useEffect(() => {
-    document.documentElement.style.setProperty('--sun-progress', sunProgress.toFixed(4));
-  }, [sunProgress]);
+  // Derived physical lighting state
+  const light = useMemo(() => computeLightPhysics(sunProgress), [sunProgress]);
+  const sunPreset = getSunPresetFromProgress(sunProgress);
 
+  // Sync derived CSS variables onto :root
+  useEffect(() => {
+    applyLightPhysicsCssVars(light);
+  }, [light]);
+
+  // Smooth damped lerp runner toward sunTargetRef (used by sun bead drag & HUD preset switch)
+  const startSunLerpLoop = useCallback(() => {
+    if (sunAnimRafRef.current) return;
+    const step = () => {
+      const cur = sunCurrentRef.current;
+      const target = sunTargetRef.current;
+      const diff = target - cur;
+      if (Math.abs(diff) < 0.0012) {
+        sunCurrentRef.current = target;
+        setSunProgressState(target);
+        sunAnimRafRef.current = 0;
+        return;
+      }
+      const next = cur + diff * 0.16;
+      sunCurrentRef.current = next;
+      setSunProgressState(next);
+      sunAnimRafRef.current = window.requestAnimationFrame(step);
+    };
+    sunAnimRafRef.current = window.requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (sunAnimRafRef.current) {
+        window.cancelAnimationFrame(sunAnimRafRef.current);
+        sunAnimRafRef.current = 0;
+      }
+    };
+  }, []);
+
+  /** Immediate set (cancels any active transition) */
   const setSunProgress = useCallback((p: number) => {
-    const clamped = Math.max(0.04, Math.min(0.96, p));
+    const clamped = clamp(p, 0.02, 0.98);
+    if (sunAnimRafRef.current) {
+      window.cancelAnimationFrame(sunAnimRafRef.current);
+      sunAnimRafRef.current = 0;
+    }
+    sunCurrentRef.current = clamped;
+    sunTargetRef.current = clamped;
     setSunProgressState(clamped);
   }, []);
 
-  const sunPreset = getSunPresetFromProgress(sunProgress);
+  /** Damped inertia target (used by sun bead drag & smooth HUD preset transition) */
+  const setSunTarget = useCallback(
+    (p: number) => {
+      sunTargetRef.current = clamp(p, 0.02, 0.98);
+      startSunLerpLoop();
+    },
+    [startSunLerpLoop]
+  );
 
   const cycleSunPreset = useCallback(() => {
-    setSunProgressState((prev) => {
-      const cur = getSunPresetFromProgress(prev);
-      if (cur === 'morning') return SUN_PRESETS.afternoon.progress;
-      if (cur === 'afternoon') return SUN_PRESETS.night.progress;
-      return SUN_PRESETS.morning.progress;
-    });
+    const cur = getSunPresetFromProgress(sunTargetRef.current);
+    const nextProgress =
+      cur === 'morning'
+        ? SUN_PRESETS.afternoon.progress
+        : cur === 'afternoon'
+          ? SUN_PRESETS.dusk.progress
+          : cur === 'dusk'
+            ? SUN_PRESETS.night.progress
+            : SUN_PRESETS.morning.progress;
+    setSunTarget(nextProgress);
+  }, [setSunTarget]);
+
+  // Passive gesture unlock helper: if unmuted and browser suspended/interrupted ctx, recover on next gesture
+  useEffect(() => {
+    const onGesture = () => {
+      if (!mutedRef.current) {
+        museumAudio.unlockFromGesture();
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('keydown', onGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+    };
+  }, []);
+
+  // Zero side-effects inside state updater (React 19 StrictMode safe!)
+  const applyMuted = useCallback((nextMuted: boolean, playConfirmChime = false) => {
+    mutedRef.current = nextMuted;
+    setMutedState(nextMuted);
+    museumAudio.setMuted(nextMuted);
+    if (audioRef.current) {
+      audioRef.current.muted = nextMuted;
+    }
+    if (!nextMuted && playConfirmChime) {
+      museumAudio.playChime(4, 0.45);
+    }
   }, []);
 
   const toggleMute = useCallback(() => {
-    setMuted((prev) => {
-      const next = !prev;
-      museumAudio.setMuted(next);
-      if (audioRef.current) {
-        audioRef.current.muted = next;
-      }
-      if (!next) {
-        // Gentle confirmation chime on unmute
-        museumAudio.playChime(4, 0.45);
-      }
-      return next;
-    });
+    applyMuted(!mutedRef.current, true);
+  }, [applyMuted]);
+
+  // Lazily initialize singleton HTMLAudioElement on first play gesture
+  const ensureAudioElement = useCallback((trackIdx: number): HTMLAudioElement => {
+    if (!audioRef.current) {
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      audio.volume = 0.72;
+      audio.muted = mutedRef.current;
+      audio.src = MUSEUM_TRACKS[trackIdx].src;
+      audio.addEventListener('timeupdate', () => {
+        setCurrentTime(audio.currentTime || 0);
+      });
+      audio.addEventListener('loadedmetadata', () => {
+        setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+      });
+      audio.addEventListener('ended', () => {
+        setCurrentTrackIndex((prev) => {
+          const next = (prev + 1) % MUSEUM_TRACKS.length;
+          audio.src = MUSEUM_TRACKS[next].src;
+          audio.muted = mutedRef.current;
+          void audio.play().catch(() => setIsPlaying(false));
+          return next;
+        });
+      });
+      audio.addEventListener('pause', () => {
+        setIsPlaying(false);
+        museumAudio.notifyMusicPaused();
+      });
+      audio.addEventListener('play', () => setIsPlaying(true));
+      audioRef.current = audio;
+      museumAudio.registerMusicElement(audio);
+    }
+    return audioRef.current;
   }, []);
 
-  // Lazily initialize HTMLAudioElement on first play gesture
-  const ensureAudioElement = useCallback(
-    (trackIdx: number): HTMLAudioElement => {
-      if (!audioRef.current) {
-        const audio = new Audio();
-        audio.preload = 'metadata';
-        audio.volume = 0.72;
-        audio.src = MUSEUM_TRACKS[trackIdx].src;
-        audio.addEventListener('timeupdate', () => {
-          setCurrentTime(audio.currentTime || 0);
-        });
-        audio.addEventListener('loadedmetadata', () => {
-          setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-        });
-        audio.addEventListener('ended', () => {
-          setCurrentTrackIndex((prev) => {
-            const next = (prev + 1) % MUSEUM_TRACKS.length;
-            audio.src = MUSEUM_TRACKS[next].src;
-            void audio.play().catch(() => setIsPlaying(false));
-            return next;
-          });
-        });
-        audio.addEventListener('pause', () => setIsPlaying(false));
-        audio.addEventListener('play', () => setIsPlaying(true));
-        audioRef.current = audio;
-      }
-      return audioRef.current;
-    },
-    []
-  );
-
-  // Clean up HTMLAudioElement on unmount
+  // Clean up HTMLAudioElement and pulse timer on unmount
   useEffect(() => {
     return () => {
+      if (pulseDecayTimerRef.current !== null) {
+        window.clearTimeout(pulseDecayTimerRef.current);
+        pulseDecayTimerRef.current = null;
+      }
       if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.src = '';
+        const a = audioRef.current;
+        a.pause();
+        a.src = '';
+        museumAudio.unregisterMusicElement(a);
         audioRef.current = null;
       }
       museumAudio.fadeOutAmbient(0.2);
@@ -191,30 +327,32 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
 
   const togglePlay = useCallback(() => {
     const audio = ensureAudioElement(currentTrackIndex);
-    // Unmute music explicitly when user presses play on the turntable/player
     if (audio.paused) {
-      if (muted) {
-        setMuted(false);
-        museumAudio.setMuted(false);
+      if (mutedRef.current) {
+        applyMuted(false, false);
       }
+      museumAudio.prepareMusicPlayback(audio);
       audio.muted = false;
       void audio.play().catch(() => {
         setIsPlaying(false);
       });
     } else {
+      // Strictly pause ONLY the music element; NEVER mute or suspend AudioContext/SFX!
       audio.pause();
+      museumAudio.notifyMusicPaused();
     }
-  }, [currentTrackIndex, ensureAudioElement, muted]);
+  }, [applyMuted, currentTrackIndex, ensureAudioElement]);
 
   const playTrack = useCallback(
     (index: number) => {
-      const safeIdx = ((index % MUSEUM_TRACKS.length) + MUSEUM_TRACKS.length) % MUSEUM_TRACKS.length;
+      const safeIdx =
+        ((index % MUSEUM_TRACKS.length) + MUSEUM_TRACKS.length) % MUSEUM_TRACKS.length;
       setCurrentTrackIndex(safeIdx);
       const audio = ensureAudioElement(safeIdx);
-      if (muted) {
-        setMuted(false);
-        museumAudio.setMuted(false);
+      if (mutedRef.current) {
+        applyMuted(false, false);
       }
+      museumAudio.prepareMusicPlayback(audio);
       audio.muted = false;
       audio.src = MUSEUM_TRACKS[safeIdx].src;
       setCurrentTime(0);
@@ -223,7 +361,7 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
         setIsPlaying(false);
       });
     },
-    [ensureAudioElement, muted]
+    [applyMuted, ensureAudioElement]
   );
 
   const nextTrack = useCallback(() => {
@@ -249,6 +387,20 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
     const next = clamped * audio.duration;
     audio.currentTime = next;
     setCurrentTime(next);
+  }, []);
+
+  // Heartbeat pulse coupling via CSS variable --amber-pulse (zero React re-renders per beat)
+  const emitHeartPulse = useCallback((intensity = 1) => {
+    if (typeof document === 'undefined') return;
+    const v = clamp(intensity, 0, 1);
+    document.documentElement.style.setProperty('--amber-pulse', v.toFixed(3));
+    if (pulseDecayTimerRef.current !== null) {
+      window.clearTimeout(pulseDecayTimerRef.current);
+    }
+    pulseDecayTimerRef.current = window.setTimeout(() => {
+      document.documentElement.style.setProperty('--amber-pulse', '0');
+      pulseDecayTimerRef.current = null;
+    }, 240);
   }, []);
 
   // BPM decay & subtle music sway
@@ -296,12 +448,12 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const sproutDays = Math.max(
-    1,
-    Math.floor((Date.now() - new Date(sprout.firstVisitIso).getTime()) / (1000 * 60 * 60 * 24)) + 1
-  );
-  // Growth stage gently reflects elapsed days + care (0: 初芽, 1: 舒叶, 2: 拔节, 3: 展枝)
-  const growthScore = sproutDays - 1 + Math.floor(sprout.waterCount / 3);
+  // Resilient elapsed-day calculation (never NaN even on corrupted or future dates)
+  const firstVisitMs = Date.parse(sprout.firstVisitIso);
+  const safeElapsedMs = Number.isFinite(firstVisitMs) ? Math.max(0, Date.now() - firstVisitMs) : 0;
+  const sproutDays = Math.max(1, Math.floor(safeElapsedMs / (1000 * 60 * 60 * 24)) + 1);
+  const safeWaterCount = Number.isFinite(sprout.waterCount) ? Math.max(0, sprout.waterCount) : 0;
+  const growthScore = sproutDays - 1 + Math.floor(safeWaterCount / 3);
   const sproutStage = growthScore >= 9 ? 3 : growthScore >= 5 ? 2 : growthScore >= 2 ? 1 : 0;
 
   return (
@@ -309,7 +461,9 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
       value={{
         sunProgress,
         sunPreset,
+        light,
         setSunProgress,
+        setSunTarget,
         cycleSunPreset,
         muted,
         toggleMute,
@@ -327,6 +481,7 @@ export function MuseumProvider({ children }: { children: React.ReactNode }) {
         seekByRatio,
         bpm,
         boostBpm,
+        emitHeartPulse,
         lastMelody,
         recordChimeNote,
         sprout,

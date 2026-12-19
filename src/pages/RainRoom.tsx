@@ -75,8 +75,18 @@ export default function RainRoom({ onBack }: RainRoomProps) {
   }, [rainLevel, vinylLevel, trackLevel]);
 
   useEffect(() => {
+    const resetWipe = () => {
+      wipingRef.current = false;
+      lastWipeRef.current = null;
+    };
+    window.addEventListener('pointerup', resetWipe);
+    window.addEventListener('pointercancel', resetWipe);
+    window.addEventListener('blur', resetWipe);
     return () => {
-      museumAudio.fadeOutAmbient(0.75);
+      window.removeEventListener('pointerup', resetWipe);
+      window.removeEventListener('pointercancel', resetWipe);
+      window.removeEventListener('blur', resetWipe);
+      museumAudio.fadeOutAmbient(0.55);
     };
   }, []);
 
@@ -330,6 +340,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
   };
 
   const handleSliderChange = (setter: (v: number) => void, value: number) => {
+    museumAudio.unlockFromGesture();
     if (muted && value > 0) {
       toggleMute();
     }
@@ -391,6 +402,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
           <button
             type="button"
             onClick={onBack}
+            data-testid="room-back-btn"
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -466,6 +478,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
                 <button
                   type="button"
                   onClick={togglePlay}
+                  data-testid="rain-play-btn"
                   aria-label={isPlaying ? '暂停' : '播放'}
                   className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#f3ead8] text-[#172028] shadow-md transition-transform hover:scale-[1.03]"
                 >
@@ -537,6 +550,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
               step={0.02}
               value={rainLevel}
               onChange={(e) => handleSliderChange(setRainLevel, Number(e.target.value))}
+              data-testid="rain-slider"
               className="museum-range flex-1"
               aria-label="雨声音量"
             />
@@ -552,6 +566,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
               step={0.02}
               value={vinylLevel}
               onChange={(e) => handleSliderChange(setVinylLevel, Number(e.target.value))}
+              data-testid="vinyl-slider"
               className="museum-range flex-1"
               aria-label="黑胶底噪音音量"
             />
@@ -567,6 +582,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
               step={0.02}
               value={trackLevel}
               onChange={(e) => handleSliderChange(setTrackLevel, Number(e.target.value))}
+              data-testid="track-slider"
               className="museum-range flex-1"
               aria-label="远方铁轨音量"
             />
