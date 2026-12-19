@@ -196,13 +196,14 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
         </svg>
       </div>
 
-      <VesselMicroTag
-        label="听音"
-        visible={hovered || isPlaying}
-        alwaysSubtle={isMobile}
-        onClick={onOpenRain}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[12%] -right-2 translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="听音"
+          visible={hovered || isPlaying}
+          onClick={onOpenRain}
+          positionClass="top-[12%] -right-2 translate-x-full"
+        />
+      )}
     </div>
   );
 }

@@ -311,16 +311,16 @@ export function WaterBasinVessel({ onOpenChimes, isMobile = false }: WaterBasinV
         <canvas ref={canvasRef} className="pointer-events-none h-full w-full" />
       </div>
 
-      {/* Subtle tiny Repeat dot on the right rim of the basin */}
+      {/* Subtle tiny Repeat dot — right rim on desktop, left outer rim on mobile to stay clear of top-right HUD */}
       <button
         type="button"
         onClick={handleReplay}
         title="循环回放刚扫过的旋律"
         aria-label="回放刚刚扫过的风铃旋律"
         data-testid="chime-replay"
-        className={`absolute top-[29%] right-[2.5%] z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-[#202624]/45 text-[#f4efe4] backdrop-blur-md transition-all duration-300 hover:border-white/60 hover:bg-[#202624]/68 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e6cfa3]/70 ${
-          hovered || replaying || isMobile ? 'opacity-95' : 'opacity-45'
-        }`}
+        className={`absolute z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-[#202624]/52 text-[#f4efe4] backdrop-blur-md transition-all duration-300 hover:border-white/60 hover:bg-[#202624]/72 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e6cfa3]/70 ${
+          isMobile ? 'top-[31%] left-[2%]' : 'top-[29%] right-[2.5%]'
+        } ${hovered || replaying || isMobile ? 'opacity-95' : 'opacity-45'}`}
       >
         <Repeat
           className={`h-3 w-3 ${replaying ? 'animate-spin text-[#f3dba8]' : ''}`}
@@ -328,13 +328,14 @@ export function WaterBasinVessel({ onOpenChimes, isMobile = false }: WaterBasinV
         />
       </button>
 
-      <VesselMicroTag
-        label="水琴"
-        visible={hovered}
-        alwaysSubtle={isMobile}
-        onClick={onOpenChimes}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[12%] -left-1 -translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="水琴"
+          visible={hovered}
+          onClick={onOpenChimes}
+          positionClass="top-[12%] -left-1 -translate-x-full"
+        />
+      )}
     </div>
   );
 }

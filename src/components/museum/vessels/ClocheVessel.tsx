@@ -80,15 +80,15 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
     setGlintX(Math.max(15, Math.min(85, xPct)));
   };
 
-  // Bead warm glow tone shifts with time of day
+  // Bead warm glow tone shifts with time of day — richer presence against clear glass
   const beadCore =
-    sunProgress < 0.34 ? '#fff3d6' : sunProgress < 0.72 ? '#ffe194' : '#dbe8ff';
+    sunProgress < 0.34 ? '#ffe9b2' : sunProgress < 0.72 ? '#ffcb62' : '#d2e4ff';
   const beadHalo =
     sunProgress < 0.34
-      ? 'rgba(255, 224, 178, 0.75)'
+      ? 'rgba(246, 198, 122, 0.88)'
       : sunProgress < 0.72
-        ? 'rgba(255, 198, 92, 0.85)'
-        : 'rgba(154, 196, 255, 0.72)';
+        ? 'rgba(242, 168, 54, 0.92)'
+        : 'rgba(136, 186, 255, 0.84)';
 
   return (
     <div
@@ -180,28 +180,34 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
           />
         )}
 
-        {/* Fine brass semicircular scale arc */}
+        {/* Brushed antique bronze semicircular scale arc (clear presence against bright glass) */}
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
           fill="none"
-          stroke="rgba(182, 148, 86, 0.72)"
-          strokeWidth="1.25"
-          strokeDasharray="2 3"
+          stroke="rgba(136, 98, 42, 0.88)"
+          strokeWidth="2"
+          strokeLinecap="round"
         />
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
           fill="none"
-          stroke="rgba(222, 192, 128, 0.48)"
-          strokeWidth="0.7"
+          stroke="rgba(222, 186, 114, 0.68)"
+          strokeWidth="0.9"
+          strokeDasharray="3 3.5"
         />
+        {/* Subtle bronze arc end-cap pins */}
+        <circle cx={cx - r} cy={cy} r="2.2" fill="rgba(140, 102, 46, 0.9)" />
+        <circle cx={cx + r} cy={cy} r="2.2" fill="rgba(140, 102, 46, 0.9)" />
 
-        {/* Delicate tick marks (morning / noon / dusk) */}
+        {/* Crisp brushed bronze tick marks (morning / noon / dusk) */}
         {[0.15, 0.32, 0.5, 0.68, 0.85].map((t) => {
           const a = Math.PI * (1 - t);
-          const x1 = cx + (r - 3.5) * Math.cos(a);
-          const y1 = cy - (r - 3.5) * Math.sin(a);
-          const x2 = cx + (r + 3.5) * Math.cos(a);
-          const y2 = cy - (r + 3.5) * Math.sin(a);
+          const inner = t === 0.5 ? 5.2 : 4.0;
+          const outer = t === 0.5 ? 5.2 : 4.0;
+          const x1 = cx + (r - inner) * Math.cos(a);
+          const y1 = cy - (r - inner) * Math.sin(a);
+          const x2 = cx + (r + outer) * Math.cos(a);
+          const y2 = cy - (r + outer) * Math.sin(a);
           return (
             <line
               key={t}
@@ -209,13 +215,14 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke="rgba(190, 156, 94, 0.75)"
-              strokeWidth={t === 0.5 ? '1.3' : '0.9'}
+              stroke="rgba(130, 92, 38, 0.92)"
+              strokeWidth={t === 0.5 ? '2.0' : '1.4'}
+              strokeLinecap="round"
             />
           );
         })}
 
-        {/* Draggable glowing sun bead */}
+        {/* Draggable glowing sun bead with richer golden core & soft halo */}
         <g
           transform={`translate(${beadX.toFixed(2)}, ${beadY.toFixed(2)})`}
           onPointerDown={handleBeadPointerDown}
@@ -227,17 +234,18 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
           data-testid="sun-bead"
         >
           {/* Generous invisible hit circle for easy drag */}
-          <circle r="18" fill="transparent" />
-          {/* Soft halo */}
-          <circle r={dragging ? '15' : '12.5'} fill={`url(#${sunGlowId})`} />
-          {/* Brass ring & warm luminous pearl */}
+          <circle r="20" fill="transparent" />
+          {/* Warm luminous outer halo */}
+          <circle r={dragging ? '20' : '16.5'} fill={`url(#${sunGlowId})`} />
+          {/* Brushed bronze bezel + warm sun pearl */}
           <circle
-            r="5.2"
+            r="6.6"
             fill={beadCore}
-            stroke="rgba(176, 138, 72, 0.85)"
-            strokeWidth="1.1"
+            stroke="rgba(142, 96, 32, 0.95)"
+            strokeWidth="1.5"
           />
-          <circle cx="-1.5" cy="-1.5" r="1.4" fill="#ffffff" opacity="0.9" />
+          <circle r="3.4" fill="#fff7dd" opacity="0.88" />
+          <circle cx="-2.0" cy="-2.0" r="1.6" fill="#ffffff" opacity="0.95" />
         </g>
       </svg>
 
@@ -251,17 +259,14 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
         }}
       />
 
-      <VesselMicroTag
-        label="若愚"
-        visible={hovered || dragging}
-        alwaysSubtle={isMobile}
-        onClick={onOpenAbout}
-        positionClass={
-          isMobile
-            ? 'bottom-2 right-2'
-            : 'top-[18%] -left-2 -translate-x-full'
-        }
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="若愚"
+          visible={hovered || dragging}
+          onClick={onOpenAbout}
+          positionClass="top-[18%] -left-2 -translate-x-full"
+        />
+      )}
     </div>
   );
 }

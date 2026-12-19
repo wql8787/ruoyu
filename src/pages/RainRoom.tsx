@@ -243,7 +243,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
     };
   }, []);
 
-  // Wipe condensation fog along pointer/touch path
+  // Organic multi-layered feathered condensation wipe brush (soft cloud edges + subtle micro-droplet drift)
   const wipeFogAt = (clientX: number, clientY: number) => {
     const fogCanvas = fogCanvasRef.current;
     if (!fogCanvas) return;
@@ -256,27 +256,66 @@ export default function RainRoom({ onBack }: RainRoomProps) {
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
 
-    const eraseStamp = (cx: number, cy: number) => {
-      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
-      grad.addColorStop(0, 'rgba(0,0,0,0.88)');
-      grad.addColorStop(0.55, 'rgba(0,0,0,0.45)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
+    const eraseOrganicStamp = (cx: number, cy: number) => {
+      // Gentle jitter so wipe trace feels hand-drawn rather than a rigid geometric capsule
+      const jx = (Math.random() - 0.5) * 9;
+      const jy = (Math.random() - 0.5) * 9;
+      const px = cx + jx;
+      const py = cy + jy;
+
+      // Layer 1: Wide airy outer feather cloud
+      const outerR = 64 + Math.random() * 14;
+      const outerGrad = ctx.createRadialGradient(px, py, 2, px, py, outerR);
+      outerGrad.addColorStop(0, 'rgba(0,0,0,0.22)');
+      outerGrad.addColorStop(0.45, 'rgba(0,0,0,0.11)');
+      outerGrad.addColorStop(0.78, 'rgba(0,0,0,0.035)');
+      outerGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = outerGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+      ctx.arc(px, py, outerR, 0, Math.PI * 2);
       ctx.fill();
+
+      // Layer 2: Soft offset fingertip core
+      const coreR = 32 + Math.random() * 8;
+      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR);
+      coreGrad.addColorStop(0, 'rgba(0,0,0,0.42)');
+      coreGrad.addColorStop(0.5, 'rgba(0,0,0,0.18)');
+      coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layer 3: Subtle scattered micro-droplet trails along edge of wipe
+      for (let d = 0; d < 3; d++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 16 + Math.random() * 34;
+        const dx = cx + Math.cos(ang) * dist;
+        const dy = cy + Math.sin(ang) * dist + Math.random() * 10;
+        const dr = 5 + Math.random() * 9;
+        const dg = ctx.createRadialGradient(dx, dy, 0.5, dx, dy, dr);
+        dg.addColorStop(0, 'rgba(0,0,0,0.16)');
+        dg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     if (lastWipeRef.current) {
       const dx = x - lastWipeRef.current.x;
       const dy = y - lastWipeRef.current.y;
       const dist = Math.hypot(dx, dy);
-      const steps = Math.max(1, Math.ceil(dist / 12));
+      const steps = Math.max(1, Math.ceil(dist / 16));
       for (let s = 1; s <= steps; s++) {
-        eraseStamp(lastWipeRef.current.x + (dx * s) / steps, lastWipeRef.current.y + (dy * s) / steps);
+        eraseOrganicStamp(
+          lastWipeRef.current.x + (dx * s) / steps,
+          lastWipeRef.current.y + (dy * s) / steps
+        );
       }
     } else {
-      eraseStamp(x, y);
+      eraseOrganicStamp(x, y);
     }
 
     ctx.restore();
@@ -339,27 +378,34 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         className="pointer-events-none fixed inset-0 z-[3] h-full w-full"
       />
 
-      {/* Top exhibit bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-5 pb-4 pr-16 sm:px-8">
-        <div className="flex items-center gap-4">
+      {/* Top exhibit bar — anchored in matching smoked frosted-glass capsule for high readability over bright mist */}
+      <header
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerMove={(e) => e.stopPropagation()}
+        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-5 pb-4 pr-16 sm:px-8"
+      >
+        <div
+          data-testid="rain-header-capsule"
+          className="flex items-center gap-3.5 rounded-full border border-white/22 bg-[#141c24]/68 py-1.5 pr-5 pl-2 shadow-[0_10px_28px_rgba(8,12,18,0.34)] backdrop-blur-xl"
+        >
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/24 bg-[#182128]/55 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#f4f1ea] backdrop-blur-md transition-colors hover:border-white/45 hover:bg-[#182128]/78"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div>
-            <p className="text-[10px] tracking-[0.26em] text-white/65 uppercase">
+          <div className="leading-tight">
+            <p className="text-[9.5px] tracking-[0.24em] text-white/65 uppercase">
               Exhibit 05 · Rainy Window
             </p>
-            <h1 className="font-museum-serif text-lg tracking-[0.14em] text-[#faf6ee]">
+            <h1 className="font-museum-serif text-base tracking-[0.14em] text-[#faf6ee]">
               雨窗听音室
             </h1>
           </div>
         </div>
-        <span className="hidden rounded-full border border-white/18 bg-[#182128]/45 px-3 py-1 text-[11px] tracking-[0.1em] text-white/75 backdrop-blur-md sm:inline-block">
+        <span className="hidden rounded-full border border-white/20 bg-[#141c24]/64 px-3.5 py-1.5 text-[11px] tracking-[0.12em] text-[#f0ebe0] backdrop-blur-xl sm:inline-block">
           划过窗面可擦开雾气
         </span>
       </header>

@@ -124,13 +124,14 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
         )}
       </div>
 
-      <VesselMicroTag
-        label="寄信"
-        visible={hovered || stampKey > 0}
-        alwaysSubtle={isMobile}
-        onClick={onOpenLetter}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[24%] -right-2 translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="寄信"
+          visible={hovered || stampKey > 0}
+          onClick={onOpenLetter}
+          positionClass="top-[24%] -right-2 translate-x-full"
+        />
+      )}
     </div>
   );
 }

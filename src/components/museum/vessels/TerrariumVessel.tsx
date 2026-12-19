@@ -91,8 +91,8 @@ export function TerrariumVessel({ onOpenNotes, isMobile = false }: TerrariumVess
         }}
       />
 
-      {/* Living SVG sprout growing from the moss center */}
-      <div className="pointer-events-none absolute top-[26%] left-[31%] z-20 h-[40%] w-[38%]">
+      {/* Living SVG sprout rising clearly from the moss center (~28-32% of jar empty space) */}
+      <div className="pointer-events-none absolute top-[17%] left-[25%] z-20 h-[50%] w-[50%]">
         <SproutSvg stage={sproutStage} bendDeg={bendDeg} misted={misted} className="h-full w-full" />
       </div>
 
@@ -119,13 +119,14 @@ export function TerrariumVessel({ onOpenNotes, isMobile = false }: TerrariumVess
         </div>
       )}
 
-      <VesselMicroTag
-        label="慢写"
-        visible={hovered || misted}
-        alwaysSubtle={isMobile}
-        onClick={onOpenNotes}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[14%] -left-2 -translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="慢写"
+          visible={hovered || misted}
+          onClick={onOpenNotes}
+          positionClass="top-[14%] -left-2 -translate-x-full"
+        />
+      )}
     </div>
   );
 }

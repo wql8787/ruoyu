@@ -58,22 +58,22 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
       }}
       data-vessel="prism"
     >
-      {/* Realistic feathered translucent rainbow dispersion cast toward lower-right wall */}
+      {/* Realistic feathered translucent rainbow dispersion cast toward lower-right wall (softly visible at rest, widens on hover) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[46%] left-[56%] z-0 origin-top-left transition-all duration-500 ease-out"
+        className="pointer-events-none absolute top-[45%] left-[55%] z-0 origin-top-left transition-all duration-500 ease-out"
         style={{
-          width: hovered ? '230%' : '195%',
-          height: hovered ? '84%' : '62%',
+          width: hovered ? '240%' : '205%',
+          height: hovered ? '88%' : '68%',
           transform: `rotate(${24 + tilt.sweep * 0.45}deg) skewX(${hovered ? -12 : -6}deg)`,
-          opacity: (hovered ? 0.94 : 0.64) * sunFactor,
+          opacity: (hovered ? 0.98 : 0.8) * sunFactor,
           mixBlendMode: 'screen',
-          filter: 'blur(14px)',
+          filter: 'blur(12px)',
           background:
-            'linear-gradient(108deg, rgba(255,255,255,0.22) 0%, rgba(255,112,112,0.32) 18%, rgba(255,204,102,0.32) 34%, rgba(134,239,172,0.28) 50%, rgba(125,211,252,0.3) 64%, rgba(192,132,252,0.2) 76%, transparent 92%)',
-          maskImage: 'linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 58%, transparent 96%)',
+            'linear-gradient(108deg, rgba(255,255,255,0.28) 0%, rgba(255,118,118,0.4) 18%, rgba(255,208,104,0.4) 34%, rgba(134,239,172,0.36) 50%, rgba(125,211,252,0.4) 64%, rgba(192,132,252,0.28) 76%, transparent 92%)',
+          maskImage: 'linear-gradient(90deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.8) 58%, transparent 96%)',
           WebkitMaskImage:
-            'linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 58%, transparent 96%)',
+            'linear-gradient(90deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.8) 58%, transparent 96%)',
           clipPath: 'polygon(0% 18%, 100% 0%, 100% 100%, 0% 48%)',
         }}
       />
@@ -99,13 +99,14 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
         />
       </div>
 
-      <VesselMicroTag
-        label="画廊"
-        visible={hovered}
-        alwaysSubtle={isMobile}
-        onClick={onOpenGallery}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[14%] -right-2 translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="画廊"
+          visible={hovered}
+          onClick={onOpenGallery}
+          positionClass="top-[14%] -right-2 translate-x-full"
+        />
+      )}
     </div>
   );
 }

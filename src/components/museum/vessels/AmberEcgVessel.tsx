@@ -101,19 +101,19 @@ export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVessel
       const cyclesAcross = 1.65;
 
       const grad = ctx.createLinearGradient(0, 0, width, 0);
-      grad.addColorStop(0, 'rgba(255, 210, 128, 0.04)');
-      grad.addColorStop(0.18, 'rgba(255, 214, 134, 0.72)');
-      grad.addColorStop(0.75, 'rgba(255, 232, 175, 0.96)');
-      grad.addColorStop(0.94, 'rgba(255, 246, 214, 1)');
-      grad.addColorStop(1, 'rgba(255, 210, 128, 0.12)');
+      grad.addColorStop(0, 'rgba(255, 224, 152, 0.03)');
+      grad.addColorStop(0.18, 'rgba(255, 234, 180, 0.78)');
+      grad.addColorStop(0.75, 'rgba(255, 246, 214, 0.98)');
+      grad.addColorStop(0.92, 'rgba(255, 252, 238, 1)');
+      grad.addColorStop(1, 'rgba(255, 224, 152, 0.1)');
 
       ctx.save();
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
-      // Soft outer amber glow pass
+      // Restrained amber halo pass (sharper, less hazy)
       ctx.beginPath();
-      const steps = 110;
+      const steps = 136;
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         const x = u * width;
@@ -122,27 +122,27 @@ export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVessel
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(245, 166, 56, 0.45)';
-      ctx.lineWidth = 4.2;
-      ctx.shadowColor = 'rgba(255, 196, 86, 0.85)';
-      ctx.shadowBlur = 10;
+      ctx.strokeStyle = 'rgba(245, 166, 56, 0.34)';
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = 'rgba(255, 198, 92, 0.78)';
+      ctx.shadowBlur = 5.5;
       ctx.stroke();
 
-      // Crisp luminous filament core
+      // Razor-fine platinum-amber luminous core filament
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.45;
-      ctx.shadowBlur = 4;
+      ctx.lineWidth = 1.25;
+      ctx.shadowBlur = 2;
       ctx.stroke();
 
-      // Leading glowing spark dot near right side
+      // Crisp leading spark pinpoint
       const dotU = 0.88;
       const dotPhase = (((dotU * cyclesAcross - phase) % 1) + 1) % 1;
       const dotY = baselineY - sampleEcgCycle(dotPhase) * amp;
-      ctx.fillStyle = '#fff7df';
-      ctx.shadowColor = '#ffd27d';
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#fffdf2';
+      ctx.shadowColor = '#ffd884';
+      ctx.shadowBlur = 5;
       ctx.beginPath();
-      ctx.arc(dotU * width, dotY, 2.2, 0, Math.PI * 2);
+      ctx.arc(dotU * width, dotY, 1.85, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -269,13 +269,14 @@ export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVessel
         {bpm} BPM
       </div>
 
-      <VesselMicroTag
-        label="脉搏"
-        visible={hovered}
-        alwaysSubtle={isMobile}
-        onClick={onOpenPulse}
-        positionClass={isMobile ? 'bottom-2 right-2' : 'top-[12%] -left-2 -translate-x-full'}
-      />
+      {!isMobile && (
+        <VesselMicroTag
+          label="脉搏"
+          visible={hovered}
+          onClick={onOpenPulse}
+          positionClass="top-[12%] -left-2 -translate-x-full"
+        />
+      )}
     </div>
   );
 }
