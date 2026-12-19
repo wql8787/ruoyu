@@ -354,7 +354,7 @@ export function EcgMonitorCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-white/60">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-white/75">
             {isPlaying ? (
               <AudioLines className="h-3.5 w-3.5 text-sky-400" strokeWidth={1.85} />
             ) : (
@@ -365,9 +365,9 @@ export function EcgMonitorCard({
         </div>
 
         {/* Bottom Telemetry Footer */}
-        <div className="pointer-events-none absolute right-5 bottom-3 left-5 z-10 flex items-center justify-between font-mono text-[10px] tracking-widest text-white/50 uppercase">
+        <div className="pointer-events-none absolute right-5 bottom-3 left-5 z-10 flex items-center justify-between font-mono text-[10px] tracking-widest text-white/[0.72] uppercase">
           <span>Heart-Rate &amp; Audio Monitor</span>
-          <span className="max-w-[46%] truncate text-right text-white/75">
+          <span className="max-w-[46%] truncate text-right text-white/85">
             {isPlaying ? currentTrack.title : 'STANDBY'}
           </span>
         </div>

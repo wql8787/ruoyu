@@ -89,6 +89,16 @@ export function App() {
         url.searchParams.set('mode', 'fantasy');
       } else {
         url.searchParams.delete('mode');
+        // Also strip mode=fantasy if it ever appeared inside hash query
+        if (url.hash.includes('?')) {
+          const [hPath, hQuery = ''] = url.hash.split('?');
+          const hp = new URLSearchParams(hQuery);
+          if (hp.has('mode')) {
+            hp.delete('mode');
+            const qs = hp.toString();
+            url.hash = qs ? `${hPath}?${qs}` : hPath;
+          }
+        }
       }
       window.history.replaceState({}, '', url.toString());
     } catch {
