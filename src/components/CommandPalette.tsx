@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Compass,
+  Dices,
   FileText,
   Film,
   FlaskConical,
@@ -14,6 +15,7 @@ import {
   Search,
   Sparkles,
   Timer,
+  Usb,
   X,
 } from 'lucide-react';
 import {
@@ -30,8 +32,10 @@ interface CommandPaletteProps {
   mode: PortalMode;
   posts: BlogPostIndexItem[];
   onNavigate: (hashHref: string) => void;
-  onTriggerSakura: () => void;
+  onTriggerSakuraBurst: () => void;
   onTriggerPulse: () => void;
+  onTriggerUsb: () => void;
+  onTriggerGacha: () => void;
 }
 
 interface CommandItem {
@@ -43,6 +47,7 @@ interface CommandItem {
   icon: typeof Compass;
   accent?: string;
   external?: boolean;
+  hiddenByDefault?: boolean;
   action: () => void;
 }
 
@@ -52,8 +57,10 @@ export function CommandPalette({
   mode,
   posts,
   onNavigate,
-  onTriggerSakura,
+  onTriggerSakuraBurst,
   onTriggerPulse,
+  onTriggerUsb,
+  onTriggerGacha,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -73,10 +80,10 @@ export function CommandPalette({
     const base: CommandItem[] = [
       {
         id: 'planet-portal',
-        group: '星群星球',
-        title: '星门 · doki.top 首页',
-        subtitle: '返回 4×3 樱花玻璃主控台',
-        keywords: 'portal home doki 星门 首页',
+        group: '导航',
+        title: '首页 · doki.top',
+        subtitle: '回到 4×3 樱花玻璃桌面',
+        keywords: 'portal home doki 首页',
         icon: Compass,
         accent: 'text-[#ff4d79]',
         action: () => {
@@ -86,10 +93,10 @@ export function CommandPalette({
       },
       {
         id: 'planet-blog',
-        group: '星群星球',
-        title: '文字舱 · blog.doki.top',
-        subtitle: '打开 Astro + MDX 樱窗纸感阅读器',
-        keywords: 'blog 文字 博客 手记 essays',
+        group: '导航',
+        title: '杂物堆 · blog.doki.top',
+        subtitle: '装机翻车、追番碎念、游记和备考小抄',
+        keywords: 'blog 杂物堆 博客 tinkering',
         icon: BookOpen,
         accent: 'text-[#ff4d79]',
         external: true,
@@ -103,11 +110,24 @@ export function CommandPalette({
         },
       },
       {
+        id: 'planet-lab-decider',
+        group: '小玩具',
+        title: '今日瞎抽机（Decider）',
+        subtitle: '晚饭/摸鱼/救命/乱来挑战，可自己塞选项',
+        keywords: 'lab decider 抽签 转盘 瞎抽 晚饭',
+        icon: Dices,
+        accent: 'text-[#ff4d79]',
+        action: () => {
+          onNavigate('#/lab?tab=decider');
+          onClose();
+        },
+      },
+      {
         id: 'planet-lab-ecg',
-        group: '实验舱 · Lab',
-        title: 'ECG 波形实验室',
-        subtitle: '窦性 / 心动过速 / 房颤 / 室早走纸与提示音',
-        keywords: 'lab ecg 心电图 监护 护理 nursing',
+        group: '小玩具',
+        title: '心电玩具箱',
+        subtitle: '四种心律走纸演示与滴答声开关',
+        keywords: 'lab ecg 心电图 监护 护理',
         icon: Activity,
         accent: 'text-[#3b82f6]',
         action: () => {
@@ -116,23 +136,10 @@ export function CommandPalette({
         },
       },
       {
-        id: 'planet-lab-calc',
-        group: '实验舱 · Lab',
-        title: '输液与指标速算 & 护考闪卡',
-        subtitle: '滴速换算、BMI、血糖单位与 12 组高频翻卡',
-        keywords: 'lab tools calc 输液 滴速 bmi 血糖 闪卡 护考',
-        icon: FlaskConical,
-        accent: 'text-[#3b82f6]',
-        action: () => {
-          onNavigate('#/lab?tab=calc');
-          onClose();
-        },
-      },
-      {
         id: 'planet-lab-focus',
-        group: '实验舱 · Lab',
-        title: '专注学习钟 · RN 倒计时 + 白噪音',
-        subtitle: '番茄钟与雨声 / 黑胶 / 轻柔脉冲三路混音',
+        group: '小玩具',
+        title: '强行专注钟',
+        subtitle: '实在学不进去的时候按这里（含三路白噪音）',
         keywords: 'focus timer pomodoro 白噪音 番茄钟 rn 倒计时',
         icon: Timer,
         accent: 'text-[#3b82f6]',
@@ -142,10 +149,23 @@ export function CommandPalette({
         },
       },
       {
+        id: 'planet-lab-study',
+        group: '小玩具',
+        title: '备考小抄（正经用）',
+        subtitle: '输液滴速、BMI/血糖换算与护考翻卡',
+        keywords: 'lab tools calc cards study 输液 滴速 bmi 血糖 闪卡 护考 小抄',
+        icon: FlaskConical,
+        accent: 'text-[#3b82f6]',
+        action: () => {
+          onNavigate('#/lab?tab=study');
+          onClose();
+        },
+      },
+      {
         id: 'planet-gallery-art',
-        group: '幻想馆 · Gallery',
+        group: '藏品架',
         title: 'AI Art 画册',
-        subtitle: '高清灯箱与构图思路 / Prompt 笔记',
+        subtitle: '随手存的图和大图灯箱',
         keywords: 'gallery ai art 画册 插画',
         icon: ImageIcon,
         accent: 'text-[#ff4d79]',
@@ -156,10 +176,10 @@ export function CommandPalette({
       },
       {
         id: 'planet-gallery-acg',
-        group: '幻想馆 · Gallery',
-        title: 'Yuri · ACG 放映室',
-        subtitle: '终将成为你、利兹与青鸟、异国日记等精选色板墙',
-        keywords: 'gallery yuri acg 番剧 终将成为你 利兹与青鸟',
+        group: '藏品架',
+        title: 'Yuri · ACG 片单海报',
+        subtitle: '10 张本地海报 + 杂食角落',
+        keywords: 'gallery yuri acg 番剧 终将成为你 狄仁杰 藏品架',
         icon: Film,
         accent: 'text-pink-500',
         action: () => {
@@ -169,10 +189,10 @@ export function CommandPalette({
       },
       {
         id: 'planet-gallery-footprints',
-        group: '幻想馆 · Gallery',
-        title: 'Footprints 城市明信片',
-        subtitle: '上海、运城、大同、重庆、景德镇、长沙足迹墙',
-        keywords: 'gallery footprints 旅行 明信片 重庆 上海 景德镇',
+        group: '藏品架',
+        title: '走过的地方',
+        subtitle: '重庆、上海、运城、大同/五台山等短笔记',
+        keywords: 'gallery footprints 旅行 重庆 上海 景德镇 长沙',
         icon: MapPin,
         accent: 'text-sky-500',
         action: () => {
@@ -182,9 +202,9 @@ export function CommandPalette({
       },
       {
         id: 'hidden-cv',
-        group: '其他入口',
+        group: '其他',
         title: '个人履历 · Printable CV',
-        subtitle: 'A4 打印友好版个人简介（默认隐藏真实姓名）',
+        subtitle: 'A4 打印友好版（默认隐藏真实姓名）',
         keywords: 'cv resume 简历 履历 pdf',
         icon: FileText,
         accent: 'text-[#3a3a3c]',
@@ -197,7 +217,7 @@ export function CommandPalette({
 
     const blogItems: CommandItem[] = posts.map((post) => ({
       id: `post-${post.slug}`,
-      group: '博客手记 · blog.doki.top',
+      group: '杂物堆文章',
       title: post.title,
       subtitle: `${post.categoryLabel ?? post.category} · ${post.date} · ${post.readingTime}`,
       keywords: `${post.title} ${post.summary} ${post.category} ${post.tags.join(' ')}`,
@@ -214,47 +234,88 @@ export function CommandPalette({
       },
     }));
 
-    const easterEggs: CommandItem[] = [
+    // Hidden secret codes — only revealed when typed in!
+    const secretEggs: CommandItem[] = [
+      {
+        id: 'egg-usb',
+        group: '隐藏暗号',
+        title: 'usb',
+        subtitle: '好像触发了装机噩梦……',
+        keywords: 'usb u盘 失忆 蓝屏 引导',
+        icon: Usb,
+        accent: 'text-[#0a5bd3]',
+        hiddenByDefault: true,
+        action: () => {
+          onClose();
+          onTriggerUsb();
+        },
+      },
+      {
+        id: 'egg-gacha',
+        group: '隐藏暗号',
+        title: 'gacha',
+        subtitle: '本店查禁事项',
+        keywords: 'gacha 抽卡 二游 原神',
+        icon: Dices,
+        accent: 'text-[#ff4d79]',
+        hiddenByDefault: true,
+        action: () => {
+          onClose();
+          onTriggerGacha();
+        },
+      },
       {
         id: 'egg-sakura',
-        group: '彩蛋指令',
-        title: 'sakura · 切换樱花幻想氛围',
-        subtitle: '即时开启或切换幻想模式樱花飘瓣',
-        keywords: 'sakura 樱花 fantasy 幻想 彩蛋',
+        group: '隐藏暗号',
+        title: 'sakura',
+        subtitle: '全屏樱花暴风雪 3 秒',
+        keywords: 'sakura 樱花 撒花 暴风雪',
         icon: Sparkles,
         accent: 'text-[#ff4d79]',
+        hiddenByDefault: true,
         action: () => {
-          onTriggerSakura();
           onClose();
+          onTriggerSakuraBurst();
         },
       },
       {
         id: 'egg-pulse',
-        group: '彩蛋指令',
-        title: 'pulse · 触发心电监护心跳飙升',
-        subtitle: '令首页 ECG 波形瞬时飙升至 132 BPM',
-        keywords: 'pulse ecg 心跳 加速 彩蛋',
+        group: '隐藏暗号',
+        title: 'pulse',
+        subtitle: '让首页监测仪以为你在赶电梯',
+        keywords: 'pulse ecg 心跳 加速',
         icon: HeartPulse,
         accent: 'text-rose-500',
+        hiddenByDefault: true,
         action: () => {
-          onTriggerPulse();
           onClose();
+          onTriggerPulse();
         },
       },
     ];
 
-    const all = [...easterEggs, ...blogItems, ...base];
     if (!qLower) {
-      return [...base.slice(0, 8), ...blogItems.slice(0, 4), ...easterEggs];
+      return [...base.slice(0, 9), ...blogItems.slice(0, 4)];
     }
 
+    const all = [...secretEggs, ...blogItems, ...base];
     return all.filter(
       (item) =>
         item.title.toLowerCase().includes(qLower) ||
         item.subtitle.toLowerCase().includes(qLower) ||
         item.keywords.toLowerCase().includes(qLower)
     );
-  }, [query, posts, mode, onNavigate, onClose, onTriggerSakura, onTriggerPulse]);
+  }, [
+    query,
+    posts,
+    mode,
+    onNavigate,
+    onClose,
+    onTriggerSakuraBurst,
+    onTriggerPulse,
+    onTriggerUsb,
+    onTriggerGacha,
+  ]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -302,7 +363,7 @@ export function CommandPalette({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="星群命令面板"
+            aria-label="快捷命令面板"
             className="doki-paper w-full max-w-[580px] overflow-hidden rounded-[24px]"
           >
             <div className="flex items-center gap-3 border-b border-[#1d1d1f]/8 px-5 py-3.5">
@@ -312,7 +373,7 @@ export function CommandPalette({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜索星球、实验工具、博客文章，或输入 sakura / pulse ..."
+                placeholder="搜页面、小玩具、杂物堆文章，或者试试输点暗号..."
                 className="w-full bg-transparent text-sm text-[#1d1d1f] placeholder-[#6e6e73] focus:outline-none"
               />
               <button
@@ -328,9 +389,7 @@ export function CommandPalette({
             <div className="max-h-[54vh] overflow-y-auto p-2.5">
               {items.length === 0 ? (
                 <div className="py-10 text-center text-xs text-[#6e6e73]">
-                  未找到匹配结果，试试输入 <code className="font-mono">ecg</code>、
-                  <code className="font-mono">sakura</code> 或{' '}
-                  <code className="font-mono">pulse</code>。
+                  没搜到相关内容，换个词试试。
                 </div>
               ) : (
                 items.map((item, idx) => {
@@ -379,26 +438,26 @@ export function CommandPalette({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1d1d1f]/8 bg-white/50 px-5 py-2.5 text-[11px] text-[#6e6e73]">
               <div className="flex items-center gap-3">
                 <span>↑↓ 选择</span>
-                <span>↵ 跃迁</span>
+                <span>↵ 打开</span>
                 <span>ESC 关闭</span>
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={buildBlogCategoryUrl('clinical', mode)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#3b82f6]"
-                >
-                  护理笔记 ↗
-                </a>
-                <span>·</span>
-                <a
-                  href={buildBlogCategoryUrl('screening', mode)}
+                  href={buildBlogCategoryUrl('tinkering', mode)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#ff4d79]"
                 >
-                  观影手记 ↗
+                  折腾与翻车 ↗
+                </a>
+                <span>·</span>
+                <a
+                  href={buildBlogCategoryUrl('notes', mode)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#3b82f6]"
+                >
+                  备考小抄 ↗
                 </a>
               </div>
             </div>

@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CheckCircle2,
   CloudRain,
+  Dices,
   Disc3,
   Droplets,
   Layers,
@@ -21,13 +22,14 @@ import {
   VolumeX,
   Waves,
 } from 'lucide-react';
+import { DeciderPanel } from '../components/DeciderPanel';
 import type { PortalMode } from '../components/ModeTogglePill';
 import { buildBlogPostUrl } from '../config/constellation';
 import { getExamDaysRemaining, SITE_CONFIG } from '../config/site';
 import { NURSING_FLASHCARDS } from '../data/flashcards';
 import { ambientEngine, type AmbientChannelId } from '../utils/ambientAudio';
 
-export type LabTab = 'ecg' | 'calc' | 'cards' | 'focus';
+export type LabTab = 'decider' | 'ecg' | 'focus' | 'study';
 
 interface LabPageProps {
   initialTab: LabTab;
@@ -55,11 +57,11 @@ const RHYTHMS: RhythmSpec[] = [
     en: 'Normal Sinus Rhythm',
     bpmLabel: '72 BPM',
     baseBpm: 72,
-    summary: '冲动起源于窦房结，节律匀齐，每个 QRS 波群前均有形态一致的直立 P 波。',
+    summary: '老老实实的心跳。节律整齐，每个 QRS 前面都老实跟着一个圆钝直立的 P 波。',
     keyPoints: [
-      '心率 60–100 次/分，R-R 间期规则',
+      '心率 60–100 次/分，间距匀齐',
       'II 导联 P 波圆钝直立，PR 间期 0.12–0.20 s',
-      'QRS 波群窄而尖锐（< 0.12 s），T 波正向',
+      'QRS 窄而利落（< 0.12 s），T 波同向',
     ],
     color: '#34d399',
   },
@@ -69,11 +71,11 @@ const RHYTHMS: RhythmSpec[] = [
     en: 'Sinus Tachycardia',
     bpmLabel: '124 BPM',
     baseBpm: 124,
-    summary: '仍由窦房结发出规则冲动，但频率超过 100 次/分，可见于运动、发热或紧张状态。',
+    summary: '还是窦房结当班，只是猛踩油门超过了 100 次/分。跑完步、发烧或者紧张都常见。',
     keyPoints: [
-      '心率 > 100 次/分，R-R 间期缩短但保持规则',
-      'P 波仍规律出现在每个 QRS 之前',
-      'QRS 形态正常，T-P 段明显缩短',
+      '心率 > 100 次/分，变快但依然规律',
+      '每个 QRS 前面还是能找到 P 波',
+      'QRS 本身正常，就是 T-P 段被挤短了',
     ],
     color: '#f59e0b',
   },
@@ -83,11 +85,11 @@ const RHYTHMS: RhythmSpec[] = [
     en: 'Atrial Fibrillation',
     bpmLabel: '~108 BPM · 不齐',
     baseBpm: 108,
-    summary: '心房电活动紊乱，正常 P 波消失并代之以细小颤动波（f 波），心室律绝对不齐。',
+    summary: '心房乱抖不听指挥。正常 P 波没了，换成细碎颤动波（f 波），间距完全没规律。',
     keyPoints: [
-      '无规律 P 波，基线呈细小不等的 f 波震颤',
-      'R-R 间期绝对不齐（临床最核心辨识点）',
-      '通常 QRS 形态保持窄波，心室率快慢不一',
+      '找不到像样的 P 波，基线抖成 f 波',
+      'R-R 间期绝对不齐（做题第一眼看这个）',
+      'QRS 通常还是窄波，但快慢随缘',
     ],
     color: '#fb7185',
   },
@@ -97,11 +99,11 @@ const RHYTHMS: RhythmSpec[] = [
     en: 'Premature Ventricular Contraction',
     bpmLabel: '76 BPM · 偶发早搏',
     baseBpm: 76,
-    summary: '心室异位起搏点提前除极，产生宽大畸形 QRS 波群，后常跟随一段完全性代偿间歇。',
+    summary: '心室自己抢跑了一次，波长得又宽又歪，跑完常常歇口气（代偿间歇）。',
     keyPoints: [
-      '提前出现的宽大畸形 QRS（≥ 0.12 s）',
-      '早搏 QRS 前无相关 P 波，T 波多与主波反向',
-      '早搏后常见明显延长的代偿间歇',
+      '提前蹦出个宽大畸形的 QRS（≥ 0.12 s）',
+      '前面没 P 波，T 波多半跟主波唱反调',
+      '后面常跟着一段明显拉长的停顿',
     ],
     color: '#38bdf8',
   },
@@ -492,17 +494,17 @@ function EcgLabPanel({ mode }: { mode: PortalMode }) {
           <div className="flex items-center gap-2">
             <Stethoscope className="h-4 w-4 text-[#3b82f6]" />
             <h3 className="text-sm font-bold text-[#1d1d1f]">
-              {spec.name} · 识读要点
+              {spec.name} · 大白话看图
             </h3>
           </div>
           <a
-            href={buildBlogPostUrl('ecg-lead-ii-basics', mode)}
+            href={buildBlogPostUrl('ecg-lead-ii-cheatsheet', mode)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-full border border-[#3b82f6]/25 bg-[#3b82f6]/10 px-3 py-1 text-xs font-semibold text-[#2563eb] no-underline hover:bg-[#3b82f6]/15"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>阅读完整 ECG 护理笔记</span>
+            <span>去杂物堆看 II 导联小抄</span>
             <ArrowUpRight className="h-3 w-3" />
           </a>
         </div>
@@ -1249,7 +1251,7 @@ function FocusTimerPanel() {
             </span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[#6e6e73]">
-            三路纯前端实时合成声景，零外部音频加载延迟，可任意自由混音叠加。
+            纯前端实时合成白噪音，不加载外部音频。实在学不进去的时候按这里。
           </p>
 
           <div className="mt-4 space-y-3">
@@ -1339,12 +1341,50 @@ function FocusTimerPanel() {
   );
 }
 
+/* ========================= STUDY CHEATSHEET PANEL ========================= */
+function StudyCheatsheetPanel() {
+  const [sub, setSub] = useState<'calc' | 'cards'>('calc');
+  return (
+    <div className="space-y-4">
+      <div className="doki-paper flex flex-wrap items-center justify-between gap-3 rounded-[22px] px-5 py-3.5">
+        <div className="text-xs text-[#3a3a3c]">
+          正经备考用工具全塞这里了，不抢前面小玩具的风头。
+        </div>
+        <div className="inline-flex rounded-full border border-[#1d1d1f]/10 bg-white/80 p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setSub('calc')}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-colors ${
+              sub === 'calc' ? 'bg-[#3b82f6] text-white' : 'text-[#3a3a3c] hover:text-[#1d1d1f]'
+            }`}
+          >
+            <Calculator className="h-3.5 w-3.5" />
+            <span>输液 / BMI / 血糖</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSub('cards')}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-colors ${
+              sub === 'cards' ? 'bg-[#3b82f6] text-white' : 'text-[#3a3a3c] hover:text-[#1d1d1f]'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>3D 护考闪卡</span>
+          </button>
+        </div>
+      </div>
+
+      {sub === 'calc' ? <CalculatorsPanel /> : <FlashcardsPanel />}
+    </div>
+  );
+}
+
 /* ========================= LAB PAGE SHELL ========================= */
 const LAB_TABS: { id: LabTab; label: string; icon: typeof Activity }[] = [
-  { id: 'ecg', label: 'ECG 实验室', icon: Activity },
-  { id: 'calc', label: '输液与指标速算', icon: Calculator },
-  { id: 'cards', label: '护考高频闪卡', icon: Layers },
-  { id: 'focus', label: '专注学习钟', icon: Timer },
+  { id: 'decider', label: '今日瞎抽机', icon: Dices },
+  { id: 'ecg', label: '心电玩具箱', icon: Activity },
+  { id: 'focus', label: '强行专注钟', icon: Timer },
+  { id: 'study', label: '备考小抄（正经用）', icon: Calculator },
 ];
 
 export function LabPage({ initialTab, mode, onTabChange }: LabPageProps) {
@@ -1365,21 +1405,21 @@ export function LabPage({ initialTab, mode, onTabChange }: LabPageProps) {
       <section className="doki-paper rounded-[28px] px-6 py-6 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#3b82f6] uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3b82f6]" />
-              <span>DOKI · CLINICAL LAB</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#ff4d79] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff4d79]" />
+              <span>DOKI · TOYS &amp; TOOLS</span>
             </div>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-3xl">
-              实验舱
+              小玩具
             </h1>
             <p className="mt-1.5 text-sm text-[#3a3a3c]">
-              护理学习互动工作台——心电走纸模拟、常用临床换算、高频考点闪卡与备考白噪音钟。
+              平时瞎折腾的小玩意——好玩放前面，正经备考小抄塞最后。
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="实验舱工作台切换"
+            aria-label="小玩具切换"
             className="flex flex-wrap gap-1.5"
           >
             {LAB_TABS.map((t) => {
@@ -1394,7 +1434,9 @@ export function LabPage({ initialTab, mode, onTabChange }: LabPageProps) {
                   onClick={() => handleSelectTab(t.id)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-[#3b82f6]/40 bg-[#3b82f6]/12 text-[#2563eb]'
+                      ? t.id === 'decider'
+                        ? 'border-[#ff4d79]/40 bg-[#ff4d79]/12 text-[#e11d48]'
+                        : 'border-[#3b82f6]/40 bg-[#3b82f6]/12 text-[#2563eb]'
                       : 'border-[#1d1d1f]/8 bg-white/75 text-[#3a3a3c] hover:bg-white hover:text-[#1d1d1f]'
                   }`}
                 >
@@ -1408,10 +1450,10 @@ export function LabPage({ initialTab, mode, onTabChange }: LabPageProps) {
       </section>
 
       <section className="mt-5">
+        {activeTab === 'decider' && <DeciderPanel />}
         {activeTab === 'ecg' && <EcgLabPanel mode={mode} />}
-        {activeTab === 'calc' && <CalculatorsPanel />}
-        {activeTab === 'cards' && <FlashcardsPanel />}
         {activeTab === 'focus' && <FocusTimerPanel />}
+        {activeTab === 'study' && <StudyCheatsheetPanel />}
       </section>
     </main>
   );

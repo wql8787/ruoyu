@@ -21,7 +21,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
           className="doki-capsule inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1d1d1f] hover:bg-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>返回星门</span>
+          <span>返回首页</span>
         </button>
 
         <button

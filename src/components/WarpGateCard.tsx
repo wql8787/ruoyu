@@ -149,8 +149,8 @@ export function WarpGateCard({ mode, onOpenStarMap }: WarpGateCardProps) {
           e.stopPropagation();
           onOpenStarMap();
         }}
-        title="打开星群星图"
-        aria-label="打开星群导航星图"
+        title="乱逛地图"
+        aria-label="打开乱逛地图"
         className="absolute top-3 right-3 z-30 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/35 text-white/80 backdrop-blur-md transition-colors hover:border-cyan-300/50 hover:bg-black/55 hover:text-cyan-200"
       >
         <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
@@ -162,7 +162,7 @@ export function WarpGateCard({ mode, onOpenStarMap }: WarpGateCardProps) {
         target="_blank"
         rel="noopener noreferrer"
         className="group relative flex h-full w-full items-center justify-center overflow-hidden"
-        aria-label="前往若愚博客 Warp Gate"
+        aria-label="传送门，前往若愚的杂物堆"
       >
         {/* Smooth RAF-rotated galaxy texture blended over smoked glass */}
         <div
@@ -228,7 +228,7 @@ export function WarpGateCard({ mode, onOpenStarMap }: WarpGateCardProps) {
                 : 'text-white/85'
             }`}
           >
-            <span>WARP GATE · BLOG</span>
+            <span>传送门 · 杂物堆</span>
             <ArrowUpRight className="h-3 w-3" strokeWidth={2} />
           </span>
         </div>

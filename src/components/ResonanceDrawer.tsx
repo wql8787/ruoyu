@@ -84,13 +84,13 @@ export function ResonanceDrawer({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="樱花共振与留言抽屉"
+            aria-label="在看与留言抽屉"
             className="doki-paper flex h-full w-full max-w-[400px] flex-col rounded-l-[28px] p-6"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Flower2 className="h-4 w-4 text-[#ff4d79]" strokeWidth={1.9} />
-                <h2 className="text-base font-bold text-[#1d1d1f]">樱花共振与留声</h2>
+                <h2 className="text-base font-bold text-[#1d1d1f]">点个在看 · 留句话</h2>
               </div>
               <button
                 type="button"
@@ -110,7 +110,7 @@ export function ResonanceDrawer({
 
               <div className="mt-4 flex items-center justify-between">
                 <span className="font-mono text-xs text-[#6e6e73]">
-                  共鸣次数 · <strong className="text-[#e11d48]">{count}</strong>
+                  本机点过 · <strong className="text-[#e11d48]">{count}</strong> 次
                 </span>
                 <button
                   type="button"
@@ -122,7 +122,7 @@ export function ResonanceDrawer({
                   }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{pulsed ? '已收到共振' : '轻点共振'}</span>
+                  <span>{pulsed ? '收到啦' : '点一下'}</span>
                 </button>
               </div>
             </div>

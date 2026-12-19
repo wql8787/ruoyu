@@ -9,8 +9,8 @@ interface ModeTogglePillProps {
 }
 
 const OPTIONS: { id: PortalMode; label: string; icon: typeof Compass }[] = [
-  { id: 'reality', label: '现实', icon: Compass },
-  { id: 'fantasy', label: '幻想', icon: Sparkles },
+  { id: 'reality', label: '常规', icon: Compass },
+  { id: 'fantasy', label: '撒花', icon: Sparkles },
 ];
 
 export function ModeTogglePill({ mode, onChange }: ModeTogglePillProps) {

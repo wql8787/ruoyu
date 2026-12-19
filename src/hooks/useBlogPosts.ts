@@ -5,7 +5,7 @@ export interface BlogPostIndexItem {
   slug: string;
   title: string;
   summary: string;
-  category: 'essays' | 'clinical' | 'screening' | 'travel';
+  category: 'tinkering' | 'watching' | 'trips' | 'notes';
   categoryLabel?: string;
   tags: string[];
   date: string;
@@ -15,68 +15,79 @@ export interface BlogPostIndexItem {
 }
 
 /**
- * Silent graceful fallback snapshot used when blog.doki.top/posts.json
- * is not yet deployed or temporarily unreachable (zero console errors).
+ * Local snapshot fallback when blog.doki.top/posts.json is unreachable.
  */
 const FALLBACK_POSTS: BlogPostIndexItem[] = [
   {
-    slug: 'constellation-redesign',
-    title: '把零散的页面收束成一片星群：doki.top 重构手记',
+    slug: 'rebuild-disaster-log',
+    title: '这破网站重做了 N 遍：顺便记录 AI 是怎么把它改成白板黑砖头的',
     summary:
-      '为什么放弃单页堆砌，改用「星门 + 文字舱 + 实验舱 + 幻想馆」的冰山架构，在医疗秩序与樱花玻璃之间建立统一的视觉语法。',
-    category: 'essays',
-    categoryLabel: '随笔 Essays',
-    tags: ['设计系统', 'Astro', '冰山架构'],
-    date: '2026-12-18',
+      '从黑屏单页到白板贴黑砖、红毛线心电图、播放键贴底，再到把两个仓库彻底洗掉中二味。一篇带点自嘲的翻车纪念册。',
+    category: 'tinkering',
+    categoryLabel: '折腾与翻车 Tinkering',
+    tags: ['建站翻车', 'Astro', '改版记录'],
+    date: '2026-12-19',
     readingTime: '3 分钟阅读',
     accentColor: '#ff4d79',
-    url: `${CONSTELLATION.blog}/posts/constellation-redesign/`,
+    url: `${CONSTELLATION.blog}/posts/rebuild-disaster-log/`,
   },
   {
-    slug: 'ecg-lead-ii-basics',
-    title: 'II 导联心电图识读入门：从 P 波到 T 波的节律秩序',
+    slug: 'pc-build-usb-trap',
+    title: '第一次自己装台式机：为什么我一拔 U 盘，电脑就直接失忆了',
     summary:
-      '面向护理学基础学习的通用心电图读图框架：拆解标准走纸网格、P-QRS-T 波形意义，以及窦性心律、房颤与室早的典型辨识要点。',
-    category: 'clinical',
-    categoryLabel: '护理笔记 Clinical',
-    tags: ['ECG', '护理学基础', '心律失常'],
-    date: '2026-12-15',
+      '兴冲冲装完系统以为大功告成，结果拔掉装机 U 盘重启直接找不到引导。记一下这个让人当场沉默的经典坑。',
+    category: 'tinkering',
+    categoryLabel: '折腾与翻车 Tinkering',
+    tags: ['装机', '引导分区', 'U盘'],
+    date: '2026-12-16',
+    readingTime: '3 分钟阅读',
+    accentColor: '#f43f5e',
+    url: `${CONSTELLATION.blog}/posts/pc-build-usb-trap/`,
+  },
+  {
+    slug: 'yuri-and-direnjie',
+    title: '一边看〈终将成为你〉发愣，一边拿〈神探狄仁杰〉下饭',
+    summary:
+      '坦白一下我的电子榨菜口味：既爱看慢吞吞的纯爱百合，也离不开元芳和杜比厅，顺带聊聊为什么实在玩不动抽卡二游。',
+    category: 'watching',
+    categoryLabel: '碎念与安利 Watching',
+    tags: ['终将成为你', '神探狄仁杰', '追番'],
+    date: '2026-12-12',
+    readingTime: '3 分钟阅读',
+    accentColor: '#ec4899',
+    url: `${CONSTELLATION.blog}/posts/yuri-and-direnjie/`,
+  },
+  {
+    slug: 'chongqing-stairs-maze',
+    title: '重庆坡道与换乘站暴走实录：两路口、红土地与走不完的扶梯',
+    summary:
+      '从较场口、白象居到皇冠大扶梯和重庆动物园，加上两路口、大坪、牛角沱、曾家岩、红土地这一串换乘迷宫。',
+    category: 'trips',
+    categoryLabel: '走过的地方 Trips',
+    tags: ['重庆', '地铁换乘', '暴走'],
+    date: '2026-12-08',
+    readingTime: '3 分钟阅读',
+    accentColor: '#0ea5e9',
+    url: `${CONSTELLATION.blog}/posts/chongqing-stairs-maze/`,
+  },
+  {
+    slug: 'ecg-lead-ii-cheatsheet',
+    title: '护理草稿：我自己老记混的 II 导联看图小抄',
+    summary:
+      '背题背烦了整理出来的通用读图小抄：格子怎么算、P-QRS-T 顺序，以及四种常考心律怎么一眼区分。',
+    category: 'notes',
+    categoryLabel: '备考小抄 Notes',
+    tags: ['ECG', '护考草稿', '心律'],
+    date: '2026-12-04',
     readingTime: '3 分钟阅读',
     accentColor: '#3b82f6',
-    url: `${CONSTELLATION.blog}/posts/ecg-lead-ii-basics/`,
-  },
-  {
-    slug: 'bloom-into-you-palette',
-    title: '终将成为你：水蓝与樱粉之间的克制抒情',
-    summary:
-      '从电车平交道、黄昏斜坡到水族馆幽蓝，记录《终将成为你》如何用极度克制的色彩、空间构图与留白传递人物尚未说出口的心意。',
-    category: 'screening',
-    categoryLabel: '观影与番剧 Screening',
-    tags: ['终将成为你', '色彩笔记', '番剧'],
-    date: '2026-12-10',
-    readingTime: '2 分钟阅读',
-    accentColor: '#ec4899',
-    url: `${CONSTELLATION.blog}/posts/bloom-into-you-palette/`,
-  },
-  {
-    slug: 'chongqing-twilight-postcards',
-    title: '重庆山城光影短记：嘉陵江雾气与立体阶梯',
-    summary:
-      '一张寄给潮湿黄昏的电子明信片——在青石台阶、穿楼轻轨与暖橘色江风之间，记录重庆特有的立体层次。',
-    category: 'travel',
-    categoryLabel: '游记明信片 Travel',
-    tags: ['重庆', '城市漫步', '明信片'],
-    date: '2026-12-03',
-    readingTime: '2 分钟阅读',
-    accentColor: '#0ea5e9',
-    url: `${CONSTELLATION.blog}/posts/chongqing-twilight-postcards/`,
+    url: `${CONSTELLATION.blog}/posts/ecg-lead-ii-cheatsheet/`,
   },
 ];
 
 let cachedLivePosts: BlogPostIndexItem[] | null = null;
 
 function resolvePostsEndpoint(): string {
-  // Optional dev preview override via query ?blogApi=http://localhost:4321/posts.json
   try {
     const sp = new URLSearchParams(window.location.search);
     const custom = sp.get('blogApi');
@@ -99,8 +110,6 @@ export function useBlogPosts() {
   useEffect(() => {
     if (cachedLivePosts) return;
 
-    // Avoid firing cross-origin fetch to old pre-deploy blog.doki.top if running on localhost
-    // unless explicitly requested via ?blogApi=... (keeps local preview console 100% spotless)
     const endpoint = resolvePostsEndpoint();
     const isLocalHost =
       window.location.hostname === 'localhost' ||

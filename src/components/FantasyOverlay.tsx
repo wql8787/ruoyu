@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 interface FantasyOverlayProps {
   enabled: boolean;
+  burstKey?: number;
 }
 
 interface Petal {
@@ -35,7 +36,7 @@ declare global {
   }
 }
 
-function SakuraCanvas() {
+function SakuraCanvas({ burst }: { burst?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -61,18 +62,20 @@ function SakuraCanvas() {
     resize();
     window.addEventListener('resize', resize);
 
-    const count = Math.min(42, Math.max(20, Math.floor(width / 36)));
+    const count = burst
+      ? Math.min(130, Math.max(70, Math.floor(width / 11)))
+      : Math.min(42, Math.max(20, Math.floor(width / 36)));
     const createPetal = (randomY: boolean): Petal => ({
       x: Math.random() * width,
       y: randomY ? Math.random() * height : -20 - Math.random() * 60,
-      vx: (Math.random() - 0.35) * 0.4,
-      vy: 0.65 + Math.random() * 0.85,
-      size: 6 + Math.random() * 7,
+      vx: burst ? (Math.random() - 0.25) * 1.8 : (Math.random() - 0.35) * 0.4,
+      vy: burst ? 2.6 + Math.random() * 2.8 : 0.65 + Math.random() * 0.85,
+      size: burst ? 7 + Math.random() * 9 : 6 + Math.random() * 7,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.025,
+      spin: (Math.random() - 0.5) * (burst ? 0.08 : 0.025),
       swayPhase: Math.random() * Math.PI * 2,
-      swaySpeed: 0.015 + Math.random() * 0.02,
-      opacity: 0.5 + Math.random() * 0.45,
+      swaySpeed: 0.015 + Math.random() * (burst ? 0.04 : 0.02),
+      opacity: burst ? 0.72 + Math.random() * 0.28 : 0.5 + Math.random() * 0.45,
       color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
     });
 
@@ -170,18 +173,18 @@ function SakuraCanvas() {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, []);
+  }, [burst]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5]"
+      className={`pointer-events-none fixed inset-0 ${burst ? 'z-[55]' : 'z-[5]'}`}
     />
   );
 }
 
-export function FantasyOverlay({ enabled }: FantasyOverlayProps) {
+export function FantasyOverlay({ enabled, burstKey = 0 }: FantasyOverlayProps) {
   useEffect(() => {
     const widget = document.getElementById('live2d-widget');
 
@@ -261,6 +264,18 @@ export function FantasyOverlay({ enabled }: FantasyOverlayProps) {
           className="pointer-events-none fixed inset-0 z-[5]"
         >
           <SakuraCanvas />
+        </motion.div>
+      )}
+      {burstKey > 0 && (
+        <motion.div
+          key={`sakura-burst-${burstKey}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="pointer-events-none fixed inset-0 z-[55]"
+        >
+          <SakuraCanvas burst />
         </motion.div>
       )}
     </AnimatePresence>

@@ -7,7 +7,7 @@ interface ProfileCardProps {
 
 const TAGS = [
   {
-    label: 'Nursing',
+    label: '小玩具',
     href: '#/lab',
     icon: Stethoscope,
     accent: 'text-rose-500',
@@ -44,12 +44,11 @@ export function ProfileCard({ onNavigate }: ProfileCardProps) {
       </div>
 
       <div className="mt-5">
-        <p className="text-[16px] leading-relaxed font-semibold text-[#1d1d1f]">
-          在 <span className="text-[#e11d48]">医疗现实</span> 与{' '}
-          <span className="text-[#007aff]">数字幻想</span> 之间。
+        <p className="text-[14px] leading-relaxed font-semibold text-balance text-[#1d1d1f] sm:text-[15.5px]">
+          白天实习背题，晚上写代码、调怪饮料和发呆。
         </p>
         <p className="mt-1 text-sm font-medium tracking-wide text-[#3a3a3c]">
-          Nursing Student &amp; Digital Creator.
+          护理本科 · 业余瞎折腾 · 赛博杂货铺
         </p>
       </div>
 

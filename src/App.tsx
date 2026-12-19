@@ -5,6 +5,11 @@ import { CommandPalette } from './components/CommandPalette';
 import { ConstellationBar } from './components/ConstellationBar';
 import { ContactCard } from './components/ContactCard';
 import { DynamicIslandToast } from './components/DynamicIslandToast';
+import {
+  GachaNoticeModal,
+  PetAchievementModal,
+  UsbBsodModal,
+} from './components/EasterEggModals';
 import { EcgMonitorCard } from './components/EcgMonitorCard';
 import { FantasyOverlay } from './components/FantasyOverlay';
 import { HitokotoCard } from './components/HitokotoCard';
@@ -37,8 +42,10 @@ const gridContainerVariants = {
 };
 
 function parseLabTab(raw: string | null): LabTab {
-  if (raw === 'calc' || raw === 'cards' || raw === 'focus') return raw;
-  return 'ecg';
+  if (raw === 'ecg' || raw === 'focus' || raw === 'study') return raw;
+  // Backward compatibility for legacy links
+  if (raw === 'calc' || raw === 'cards') return 'study';
+  return 'decider';
 }
 
 function parseGalleryTab(raw: string | null): GalleryTab {
@@ -56,7 +63,7 @@ export function App() {
     message: '',
   });
 
-  // Iceberg modals & drawers
+  // Modals & drawers
   const [commandOpen, setCommandOpen] = useState(false);
   const [starMapOpen, setStarMapOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
@@ -64,8 +71,16 @@ export function App() {
   const [nowOpen, setNowOpen] = useState(false);
   const [quickEcgOpen, setQuickEcgOpen] = useState(false);
 
-  // Heart-rate surge easter egg
+  // Easter eggs
+  const [usbOpen, setUsbOpen] = useState(false);
+  const [gachaOpen, setGachaOpen] = useState(false);
+  const [petAchievementCount, setPetAchievementCount] = useState<number | null>(null);
+  const [sakuraBurstKey, setSakuraBurstKey] = useState(0);
+  const sakuraBurstTimerRef = useRef<number | null>(null);
+
+  // Heart-rate surge easter egg (95-112 BPM)
   const [pulseSurge, setPulseSurge] = useState(false);
+  const [surgeBpm, setSurgeBpm] = useState(104);
   const pulseTimerRef = useRef<number | null>(null);
   const blankClicksRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
@@ -78,7 +93,7 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setToast((prev) => ({ ...prev, visible: false }));
       toastTimerRef.current = null;
-    }, 2400);
+    }, 2600);
   }, []);
 
   const handleModeChange = useCallback((nextMode: PortalMode) => {
@@ -89,7 +104,6 @@ export function App() {
         url.searchParams.set('mode', 'fantasy');
       } else {
         url.searchParams.delete('mode');
-        // Also strip mode=fantasy if it ever appeared inside hash query
         if (url.hash.includes('?')) {
           const [hPath, hQuery = ''] = url.hash.split('?');
           const hp = new URLSearchParams(hQuery);
@@ -107,22 +121,30 @@ export function App() {
   }, []);
 
   const triggerPulseSurge = useCallback(() => {
+    const bpm = 95 + Math.floor(Math.random() * 18); // 95..112
+    setSurgeBpm(bpm);
     setPulseSurge(true);
-    showToast('心跳加速 · 132 BPM');
+    showToast(`心率飙到 ${bpm} BPM · 监测仪以为你在赶电梯`);
     if (pulseTimerRef.current !== null) {
       window.clearTimeout(pulseTimerRef.current);
     }
     pulseTimerRef.current = window.setTimeout(() => {
       setPulseSurge(false);
       pulseTimerRef.current = null;
-    }, 6500);
+    }, 5500);
   }, [showToast]);
 
-  const triggerSakuraEgg = useCallback(() => {
-    const next = mode === 'fantasy' ? 'reality' : 'fantasy';
-    handleModeChange(next);
-    showToast(next === 'fantasy' ? '樱花幻想已开启' : '已切回现实模式');
-  }, [mode, handleModeChange, showToast]);
+  const triggerSakuraBurst = useCallback(() => {
+    setSakuraBurstKey((k) => k + 1);
+    showToast('樱花暴风雪来袭（3 秒后消停）');
+    if (sakuraBurstTimerRef.current !== null) {
+      window.clearTimeout(sakuraBurstTimerRef.current);
+    }
+    sakuraBurstTimerRef.current = window.setTimeout(() => {
+      setSakuraBurstKey(0);
+      sakuraBurstTimerRef.current = null;
+    }, 3000);
+  }, [showToast]);
 
   // Global Cmd/Ctrl + K shortcut
   useEffect(() => {
@@ -154,9 +176,9 @@ export function App() {
   return (
     <AudioProvider>
       <AmbientBackground softened={!isHome} />
-      <FantasyOverlay enabled={mode === 'fantasy'} />
+      <FantasyOverlay enabled={mode === 'fantasy'} burstKey={sakuraBurstKey} />
 
-      {/* Homepage preserves ultra-minimal ModeTogglePill (NO top nav bar); sub-spaces show ConstellationBar */}
+      {/* Homepage preserves ultra-minimal ModeTogglePill; sub-pages show ConstellationBar */}
       {route.page === 'home' ? (
         <ModeTogglePill mode={mode} onChange={handleModeChange} />
       ) : (
@@ -186,6 +208,7 @@ export function App() {
             <ProfileCard onNavigate={navigate} />
             <EcgMonitorCard
               pulseSurge={pulseSurge}
+              surgeBpm={surgeBpm}
               onOpenQuickLab={() => setQuickEcgOpen(true)}
             />
             <WarpGateCard
@@ -197,7 +220,11 @@ export function App() {
               onOpenResonance={(text) => setResonanceQuote(text)}
             />
             <ContactCard onCopied={() => showToast('已复制邮箱地址')} />
-            <PetStatusCard mode={mode} onOpenNow={() => setNowOpen(true)} />
+            <PetStatusCard
+              mode={mode}
+              onOpenNow={() => setNowOpen(true)}
+              onAchievementUnlocked={(count) => setPetAchievementCount(count)}
+            />
           </motion.main>
         </div>
       )}
@@ -220,18 +247,20 @@ export function App() {
 
       {route.page === 'cv' && <CvPage onBackHome={() => navigate('#/')} />}
 
-      {/* Iceberg Modals & Drawers */}
+      {/* Modals & Drawers */}
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         mode={mode}
         posts={posts}
         onNavigate={navigate}
-        onTriggerSakura={triggerSakuraEgg}
+        onTriggerSakuraBurst={triggerSakuraBurst}
         onTriggerPulse={() => {
           if (!isHome) navigate('#/');
           triggerPulseSurge();
         }}
+        onTriggerUsb={() => setUsbOpen(true)}
+        onTriggerGacha={() => setGachaOpen(true)}
       />
 
       <StarMapModal
@@ -264,6 +293,19 @@ export function App() {
         open={quickEcgOpen}
         onClose={() => setQuickEcgOpen(false)}
         onOpenFullLab={() => navigate('#/lab?tab=ecg')}
+      />
+
+      {/* Easter Egg Modals */}
+      <UsbBsodModal open={usbOpen} onClose={() => setUsbOpen(false)} />
+      <GachaNoticeModal
+        open={gachaOpen}
+        onClose={() => setGachaOpen(false)}
+        onGoToDecider={() => navigate('#/lab?tab=decider')}
+      />
+      <PetAchievementModal
+        open={petAchievementCount !== null}
+        onClose={() => setPetAchievementCount(null)}
+        pokeCount={petAchievementCount ?? 10}
       />
     </AudioProvider>
   );
