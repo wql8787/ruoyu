@@ -21,12 +21,14 @@ export const bentoItemVariants = {
 interface GlassCardProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
   variant?: 'light' | 'dark';
+  allowOverflow?: boolean;
   className?: string;
 }
 
 export function GlassCard({
   children,
   variant = 'light',
+  allowOverflow = false,
   className = '',
   ...rest
 }: GlassCardProps) {
@@ -36,7 +38,7 @@ export function GlassCard({
   return (
     <motion.div
       variants={bentoItemVariants}
-      className={`bento-card relative overflow-hidden rounded-[26px] ${baseGlass} ${className}`}
+      className={`bento-card relative rounded-[26px] ${allowOverflow ? 'overflow-visible' : 'overflow-hidden'} ${baseGlass} ${className}`}
       {...rest}
     >
       {children}

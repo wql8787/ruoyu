@@ -59,7 +59,7 @@ export function ContactCard({ onCopied }: ContactCardProps) {
 
         <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-[#3a3a3c] transition-colors group-hover:text-[#007aff]">
           <Copy className="h-2.5 w-2.5" strokeWidth={2} />
-          <span>{copiedRecently ? 'COPIED' : 'CLICK TO COPY'}</span>
+          <span>{copiedRecently ? '已复制' : '点一下复制'}</span>
         </div>
       </button>
     </GlassCard>

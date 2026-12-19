@@ -37,22 +37,22 @@ export function ConstellationBar({
     href: string;
     icon: typeof Compass;
   }[] = [
-    { id: 'portal', label: '星门', href: '#/', icon: Compass },
+    { id: 'portal', label: '首页', href: '#/', icon: Compass },
     {
       id: 'blog',
-      label: '文字',
+      label: '杂物堆',
       href: buildConstellationHref(CONSTELLATION.blog, mode),
       icon: BookOpen,
     },
     {
       id: 'lab',
-      label: '实验',
+      label: '小玩具',
       href: buildConstellationHref(CONSTELLATION.lab, mode),
       icon: FlaskConical,
     },
     {
       id: 'gallery',
-      label: '展厅',
+      label: '藏品架',
       href: buildConstellationHref(CONSTELLATION.gallery, mode),
       icon: ImageIcon,
     },
@@ -61,7 +61,7 @@ export function ConstellationBar({
   return (
     <header className="print:hidden fixed top-4 left-1/2 z-40 -translate-x-1/2 px-3 max-sm:w-full">
       <nav
-        aria-label="doki.top 星群导航"
+        aria-label="doki.top 杂货铺导航"
         className="doki-capsule mx-auto flex w-fit max-w-full items-center gap-0.5 rounded-full p-1"
       >
         {items.map((item) => {
@@ -126,7 +126,7 @@ export function ConstellationBar({
           type="button"
           onClick={() => onModeChange(mode === 'fantasy' ? 'reality' : 'fantasy')}
           aria-pressed={mode === 'fantasy'}
-          title={mode === 'fantasy' ? '当前：幻想模式（点击切换现实）' : '当前：现实模式（点击切换幻想）'}
+          title={mode === 'fantasy' ? '当前：撒花模式（点击切回常规）' : '当前：常规模式（点击开启撒花）'}
           className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
             mode === 'fantasy'
               ? 'bg-[#ff4d79]/12 text-[#ff4d79]'
@@ -139,7 +139,7 @@ export function ConstellationBar({
             <Sun className="h-3.5 w-3.5" strokeWidth={1.9} />
           )}
           <span className="hidden sm:inline">
-            {mode === 'fantasy' ? '幻想' : '现实'}
+            {mode === 'fantasy' ? '撒花' : '常规'}
           </span>
         </button>
       </nav>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { PortalMode } from '../components/ModeTogglePill';
 import { buildBlogPostUrl } from '../config/constellation';
-import { ACG_WORKS, type AcgWorkItem } from '../data/acg';
+import { ACG_WORKS, OMNIVORE_CORNER_ITEMS, type AcgWorkItem } from '../data/acg';
 import { FOOTPRINTS, type FootprintItem } from '../data/footprints';
 import { AI_ARTWORKS, type ArtworkItem } from '../data/gallery';
 
@@ -28,8 +28,8 @@ interface GalleryPageProps {
 
 const GALLERY_TABS: { id: GalleryTab; label: string; icon: typeof ImageIcon }[] = [
   { id: 'art', label: 'AI Art 画册', icon: Palette },
-  { id: 'acg', label: 'Yuri · ACG 放映室', icon: Film },
-  { id: 'footprints', label: 'Footprints 城市明信片', icon: MapPin },
+  { id: 'acg', label: 'Yuri · ACG', icon: Film },
+  { id: 'footprints', label: '走过的地方', icon: MapPin },
 ];
 
 export function GalleryPage({
@@ -43,6 +43,7 @@ export function GalleryPage({
   const [lightboxFootprint, setLightboxFootprint] = useState<FootprintItem | null>(null);
   const [failedPosters, setFailedPosters] = useState<Record<string, boolean>>({});
   const [expandedNoteIds, setExpandedNoteIds] = useState<Record<string, boolean>>({});
+  const [omnivoreOpen, setOmnivoreOpen] = useState(true);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -78,19 +79,19 @@ export function GalleryPage({
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#ff4d79] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#ff4d79]" />
-              <span>DOKI · CURATED GALLERY</span>
+              <span>DOKI · COLLECTIONS</span>
             </div>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#1d1d1f] sm:text-3xl">
-              幻想馆
+              藏品架
             </h1>
             <p className="mt-1.5 text-sm text-[#3a3a3c]">
-              收纳原创光影氛围画册、心仪番剧的官方主视觉海报墙，以及走过城市的玻璃明信片。
+              随手攒的图、10 张本地官方海报（已诚实标注看完/待补），还有真去过的几个地方。
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="幻想馆策展板块切换"
+            aria-label="藏品架分类切换"
             className="flex flex-wrap gap-1.5"
           >
             {GALLERY_TABS.map((t) => {
@@ -177,7 +178,7 @@ export function GalleryPage({
                         className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#6e6e73] transition-colors hover:text-[#ff4d79]"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
-                        <span>{open ? '收起光影与构图笔记' : '展开光影与构图笔记'}</span>
+                        <span>{open ? '收起碎念' : '展开配色碎念'}</span>
                         {open ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
@@ -258,6 +259,15 @@ export function GalleryPage({
                     <span className="absolute top-2.5 left-2.5 rounded-full border border-white/25 bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white backdrop-blur-sm">
                       {work.year}
                     </span>
+                    <span
+                      className={`absolute top-2.5 right-2.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold backdrop-blur-sm ${
+                        work.status === 'watched'
+                          ? 'border-emerald-300/60 bg-emerald-600/82 text-white'
+                          : 'border-white/35 bg-black/52 text-white/92'
+                      }`}
+                    >
+                      {work.status === 'watched' ? '已看完' : '待刷/在看'}
+                    </span>
 
                     {/* Dual-color hairline accent bar at bottom edge of poster */}
                     <span
@@ -300,12 +310,12 @@ export function GalleryPage({
                           onClick={(e) => e.stopPropagation()}
                           className="inline-flex items-center gap-0.5 rounded-full border border-[#ff4d79]/35 bg-[#ff4d79]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#e11d48] no-underline transition-colors hover:bg-[#ff4d79]/18"
                         >
-                          <span>阅读手记</span>
+                          <span>去杂物堆</span>
                           <ArrowUpRight className="h-2.5 w-2.5" />
                         </a>
                       ) : (
-                        <span className="font-mono text-[9.5px] font-medium text-[#6e6e73]">
-                          点击赏析
+                        <span className="text-[10px] font-medium text-[#6e6e73]">
+                          点开看看
                         </span>
                       )}
                     </div>
@@ -313,6 +323,52 @@ export function GalleryPage({
                 </article>
               );
             })}
+          </div>
+
+          {/* 杂食角落（反差感小板块） */}
+          <div className="doki-paper overflow-hidden rounded-[24px]">
+            <button
+              type="button"
+              onClick={() => setOmnivoreOpen((v) => !v)}
+              className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/40 sm:px-6"
+            >
+              <div>
+                <h2 className="text-sm font-bold text-[#1d1d1f]">
+                  杂食角落（除了纯爱百合平时还干嘛）
+                </h2>
+                <p className="mt-0.5 text-xs text-[#6e6e73]">
+                  不装清高了，电子榨菜和真实偏好全摊开。
+                </p>
+              </div>
+              {omnivoreOpen ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-[#6e6e73]" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#6e6e73]" />
+              )}
+            </button>
+
+            {omnivoreOpen && (
+              <div className="grid grid-cols-1 gap-3 border-t border-[#1d1d1f]/6 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+                {OMNIVORE_CORNER_ITEMS.map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-white/85 bg-white/75 p-3.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#1d1d1f]">
+                        {item.title}
+                      </span>
+                    </div>
+                    <span className="mt-1 inline-block rounded-full bg-[#ff4d79]/10 px-2 py-0.5 text-[10px] font-semibold text-[#e11d48]">
+                      {item.tag}
+                    </span>
+                    <p className="mt-2 text-xs leading-relaxed text-[#3a3a3c]">
+                      {item.note}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -419,12 +475,12 @@ export function GalleryPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-full border border-[#0ea5e9]/30 bg-[#0ea5e9]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0284c7] no-underline transition-colors hover:bg-[#0ea5e9]/18"
                       >
-                        <span>阅读游记</span>
+                        <span>看暴走实录</span>
                         <ArrowUpRight className="h-3 w-3" />
                       </a>
                     ) : (
                       <span className="font-mono text-[10px] text-[#6e6e73]">
-                        IMPRESSION
+                        TODO · 补图
                       </span>
                     )}
                   </div>
@@ -513,7 +569,7 @@ export function GalleryPage({
               <div className="flex flex-col justify-between p-6">
                 <div>
                   <span className="inline-flex items-center rounded-full border border-[#1d1d1f]/10 bg-white/85 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#3a3a3c]">
-                    {lightboxAcg.year} · SCREENING ARCHIVE
+                    {lightboxAcg.year} · {lightboxAcg.status === 'watched' ? '已看完' : '待刷/在看'}
                   </span>
                   <h2 className="mt-3 text-xl font-bold tracking-tight text-[#1d1d1f]">
                     {lightboxAcg.title}
@@ -553,7 +609,7 @@ export function GalleryPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#ff4d79] px-4 py-1.5 text-xs font-semibold text-white no-underline transition-colors hover:bg-[#e11d48]"
                     >
-                      <span>阅读观影手记</span>
+                      <span>去杂物堆看这篇文章</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   ) : (

@@ -121,7 +121,7 @@ export function NowModal({ open, onClose, onGoToFocus }: NowModalProps) {
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1d1d1f] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#3a3a3c]"
               >
                 <Timer className="h-3.5 w-3.5" />
-                <span>进入专注学习钟</span>
+                <span>打开强行专注钟</span>
                 <ArrowUpRight className="h-3 w-3" />
               </button>
             </div>

@@ -43,11 +43,13 @@ function traceSmoothSpline(
 
 interface EcgMonitorCardProps {
   pulseSurge?: boolean;
+  surgeBpm?: number;
   onOpenQuickLab: () => void;
 }
 
 export function EcgMonitorCard({
   pulseSurge = false,
+  surgeBpm = 104,
   onOpenQuickLab,
 }: EcgMonitorCardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -59,6 +61,9 @@ export function EcgMonitorCard({
 
   const pulseSurgeRef = useRef(pulseSurge);
   pulseSurgeRef.current = pulseSurge;
+
+  const surgeBpmRef = useRef(surgeBpm);
+  surgeBpmRef.current = surgeBpm;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -124,10 +129,10 @@ export function EcgMonitorCard({
 
       const clampY = (y: number) => Math.max(safeTop, Math.min(safeBottom, y));
 
-      // Advance idle sinus rhythm (68 BPM normal, 132 BPM during easter egg surge)
-      const activeBpm = pulseSurgeRef.current ? 132 : 68;
+      // Advance idle sinus rhythm (68 BPM normal, 95–112 BPM during easter egg surge)
+      const activeBpm = pulseSurgeRef.current ? surgeBpmRef.current : 68;
       cardiacTime += dt * (activeBpm / 60);
-      sweepAccum += dt * (pulseSurgeRef.current ? 92 : 76);
+      sweepAccum += dt * (pulseSurgeRef.current ? 88 : 76);
       const steps = Math.floor(sweepAccum);
       if (steps > 0) {
         sweepAccum -= steps;
@@ -317,6 +322,7 @@ export function EcgMonitorCard({
   return (
     <GlassCard
       variant="dark"
+      allowOverflow
       onClick={onOpenQuickLab}
       role="button"
       tabIndex={0}
@@ -326,10 +332,19 @@ export function EcgMonitorCard({
           onOpenQuickLab();
         }
       }}
-      aria-label="打开 ECG 快捷实验室"
-      className="col-span-1 flex min-h-[156px] cursor-pointer flex-col justify-between p-0 md:col-span-2 md:row-span-1 md:min-h-0"
+      aria-label="打开心电速览"
+      className="relative col-span-1 flex min-h-[156px] cursor-pointer flex-col justify-between p-0 md:col-span-2 md:row-span-1 md:min-h-0"
     >
-      <div ref={containerRef} className="relative h-full w-full flex-1">
+      {pulseSurge && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute -top-9 right-4 z-40 rounded-2xl border border-white/95 bg-white/94 px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-[#e11d48] shadow-[0_8px_24px_rgba(225,29,72,0.2)] backdrop-blur-md"
+        >
+          手速不错，监测仪以为你在赶电梯
+        </div>
+      )}
+      <div ref={containerRef} className="relative h-full w-full flex-1 overflow-hidden rounded-[inherit]">
         <canvas
           ref={canvasRef}
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -349,7 +364,7 @@ export function EcgMonitorCard({
               {isPlaying
                 ? 'AUDIO SYNC · LIVE'
                 : pulseSurge
-                  ? 'PULSE SURGE · 132 BPM'
+                  ? `PULSE SURGE · ${surgeBpm} BPM`
                   : 'SINUS RHYTHM · 68 BPM'}
             </span>
           </div>

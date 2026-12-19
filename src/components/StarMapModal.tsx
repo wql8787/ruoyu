@@ -58,7 +58,7 @@ export function StarMapModal({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="doki.top 星群导航星图"
+            aria-label="doki.top 乱逛地图"
             className="doki-paper w-full max-w-[660px] overflow-hidden rounded-[28px] p-6 sm:p-7"
           >
             {/* Header */}
@@ -66,10 +66,10 @@ export function StarMapModal({
               <div>
                 <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-[0.18em] text-[#6e6e73] uppercase">
                   <Sparkles className="h-3.5 w-3.5 text-[#ff4d79]" />
-                  <span>DOKI.TOP CONSTELLATION MAP</span>
+                  <span>DOKI.TOP · JUNKSHOP MAP</span>
                 </div>
                 <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1d1d1f]">
-                  星群跃迁图
+                  乱逛地图
                 </h2>
               </div>
 
@@ -88,7 +88,7 @@ export function StarMapModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="关闭星图"
+                  aria-label="关闭乱逛地图"
                   className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#1d1d1f]/8 bg-white/80 text-[#3a3a3c] transition-colors hover:bg-white hover:text-[#1d1d1f]"
                 >
                   <X className="h-4 w-4" />
@@ -111,8 +111,8 @@ export function StarMapModal({
                     <Compass className="h-5 w-5" strokeWidth={1.85} />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-[#1d1d1f]">星门 · Portal</div>
-                    <div className="text-xs text-[#6e6e73]">doki.top 樱花玻璃主控台</div>
+                    <div className="text-sm font-bold text-[#1d1d1f]">首页 · Portal</div>
+                    <div className="text-xs text-[#6e6e73]">doki.top 樱花玻璃桌面</div>
                   </div>
                 </div>
                 <span className="rounded-full bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#ff4d79]">
@@ -132,8 +132,8 @@ export function StarMapModal({
                     <BookOpen className="h-5 w-5" strokeWidth={1.85} />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-[#1d1d1f]">文字 · Blog</div>
-                    <div className="text-xs text-[#6e6e73]">blog.doki.top 杂志阅读器</div>
+                    <div className="text-sm font-bold text-[#1d1d1f]">杂物堆 · Blog</div>
+                    <div className="text-xs text-[#6e6e73]">blog.doki.top 折腾与碎念</div>
                   </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 text-[#6e6e73]" />
@@ -152,8 +152,8 @@ export function StarMapModal({
                     <FlaskConical className="h-5 w-5" strokeWidth={1.85} />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-[#1d1d1f]">实验 · Lab</div>
-                    <div className="text-xs text-[#6e6e73]">ECG / 输液速算 / 闪卡 / 专注钟</div>
+                    <div className="text-sm font-bold text-[#1d1d1f]">小玩具 · Lab</div>
+                    <div className="text-xs text-[#6e6e73]">瞎抽机 / ECG / 专注钟 / 备考小抄</div>
                   </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 text-[#6e6e73]" />
@@ -172,8 +172,8 @@ export function StarMapModal({
                     <ImageIcon className="h-5 w-5" strokeWidth={1.85} />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-[#1d1d1f]">展厅 · Gallery</div>
-                    <div className="text-xs text-[#6e6e73]">AI Art / Yuri · ACG / 城市足迹</div>
+                    <div className="text-sm font-bold text-[#1d1d1f]">藏品架 · Gallery</div>
+                    <div className="text-xs text-[#6e6e73]">AI 画册 / 番剧海报 / 走过的地方</div>
                   </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 text-[#6e6e73]" />
@@ -183,7 +183,7 @@ export function StarMapModal({
             {/* Quick Blog Category Anchors */}
             <div className="mt-5 flex flex-wrap items-center gap-1.5">
               <span className="mr-1 font-mono text-[10.5px] font-semibold tracking-wider text-[#6e6e73] uppercase">
-                博客分类直达:
+                杂物堆分类:
               </span>
               {BLOG_CATEGORIES.map((cat) => (
                 <a
@@ -206,7 +206,7 @@ export function StarMapModal({
             <div className="mt-5 border-t border-[#1d1d1f]/8 pt-4">
               <div className="mb-2.5 flex items-center justify-between">
                 <span className="font-mono text-[10.5px] font-semibold tracking-[0.14em] text-[#6e6e73] uppercase">
-                  最新手记 · LATEST FROM BLOG
+                  最新杂记 · LATEST POSTS
                 </span>
                 <a
                   href={buildConstellationHref(CONSTELLATION.blog, mode)}

@@ -1,19 +1,17 @@
 import type { PortalMode } from '../components/ModeTogglePill';
 
 /**
- * Centralized Constellation Routing for the doki.top Universe.
+ * Centralized Routing for doki.top Cyber Junkshop.
  *
  * Subdomain Migration Guide:
- * When you bind dedicated subdomains (e.g. lab.doki.top / gallery.doki.top),
+ * When binding dedicated subdomains (e.g. lab.doki.top / gallery.doki.top),
  * simply change `lab` and `gallery` below from '#/lab' / '#/gallery'
  * to 'https://lab.doki.top' and 'https://gallery.doki.top'.
  */
 export const CONSTELLATION = {
   portal: 'https://doki.top',
   blog: 'https://blog.doki.top',
-  // Future subdomain switch: change to 'https://lab.doki.top'
   lab: '#/lab',
-  // Future subdomain switch: change to 'https://gallery.doki.top'
   gallery: '#/gallery',
   cv: '#/cv',
   github: 'https://github.com/wql8787',
@@ -21,10 +19,10 @@ export const CONSTELLATION = {
 } as const;
 
 export const BLOG_CATEGORIES = [
-  { id: 'essays', label: '随笔', en: 'Essays', color: '#ff4d79' },
-  { id: 'clinical', label: '护理笔记', en: 'Clinical', color: '#3b82f6' },
-  { id: 'screening', label: '观影与番剧', en: 'Screening', color: '#ec4899' },
-  { id: 'travel', label: '游记明信片', en: 'Travel', color: '#0ea5e9' },
+  { id: 'tinkering', label: '折腾与翻车', en: 'Tinkering', color: '#ff4d79' },
+  { id: 'watching', label: '碎念与安利', en: 'Watching', color: '#ec4899' },
+  { id: 'trips', label: '走过的地方', en: 'Trips', color: '#0ea5e9' },
+  { id: 'notes', label: '备考小抄', en: 'Notes', color: '#3b82f6' },
 ] as const;
 
 export function isExternalUrl(url: string): boolean {
@@ -32,7 +30,7 @@ export function isExternalUrl(url: string): boolean {
 }
 
 /**
- * Builds a constellation href with automatic `?mode=fantasy` relay when fantasy mode is active.
+ * Builds an href with automatic `?mode=fantasy` relay when sakura mode is active.
  */
 export function buildConstellationHref(
   baseHref: string,
@@ -56,7 +54,6 @@ export function buildConstellationHref(
     }
   }
 
-  // Internal hash route (e.g. '#/lab' or '#/gallery')
   const [hashPath, existingQuery = ''] = baseHref.split('?');
   const params = new URLSearchParams(existingQuery);
   if (extraQuery) {
