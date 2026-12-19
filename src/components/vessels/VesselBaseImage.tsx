@@ -14,11 +14,11 @@ interface VesselBaseImageProps {
 
 /**
  * Inherent material layer for each transparent glass vessel WebP.
- * - Applies nightFactor-driven directional darkening & temperature shift ONLY to the WebP base.
- * - Uses CSS mask-image matched to the exact vessel alpha silhouette to softly damp baked-in
- *   daytime upper-left hard window reflections at night without creating rectangular edges.
- * - All self-luminous overlays (amber filament, moon bead, LED pilot, dewdrops, ripples)
- *   are rendered OUTSIDE this component with screen/plus-lighter blending.
+ * - Keeps CSS filter strictly omitted ('none') in neutral daytime so Chromium renders
+ *   the transparent glass WebP through its crisp native high-DPI path (no offscreen FBO blur).
+ * - Applies nightFactor-driven directional darkening & temperature shift ONLY when needed,
+ *   and uses CSS mask-image matched to the exact vessel alpha silhouette to softly damp
+ *   baked-in daytime window glares at night without creating rectangular edges.
  */
 export function VesselBaseImage({
   src,
@@ -29,9 +29,8 @@ export function VesselBaseImage({
   className = '',
 }: VesselBaseImageProps) {
   const { light } = useMuseum();
-  const combinedFilter = extraFilter
-    ? `${light.vesselBaseFilter} ${extraFilter}`
-    : light.vesselBaseFilter;
+  const baseFilter = light.vesselBaseFilter === 'none' ? '' : light.vesselBaseFilter;
+  const combinedFilter = [baseFilter, extraFilter].filter(Boolean).join(' ').trim();
   const damperOpacity = Math.min(0.9, light.bakedHighlightDamper * damperScale);
 
   return (
@@ -40,8 +39,10 @@ export function VesselBaseImage({
         src={src}
         alt={alt}
         draggable={false}
-        className="block h-auto w-full transition-[filter] duration-500 ease-out"
-        style={{ filter: combinedFilter }}
+        decoding="sync"
+        fetchPriority="high"
+        className="vessel-crisp-img block h-auto w-full"
+        style={combinedFilter ? { filter: combinedFilter } : undefined}
       />
 
       {/* Silhouette-masked upper-left baked daytime specular highlight damper */}

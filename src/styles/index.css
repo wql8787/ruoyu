@@ -49,6 +49,12 @@
     linear-gradient(155deg, #626458 0%, #7d8072 36%, #6a6e60 72%, #595c51 100%);
 }
 
+/* Crisp high-DPI vessel rasterization without subpixel transform haze */
+.vessel-crisp-img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+}
+
 /* Whisper-quiet museum micro-tag beside each vessel */
 .vessel-micro-tag {
   background: rgba(28, 31, 27, 0.46);
@@ -142,25 +148,6 @@
   animation-play-state: paused;
 }
 
-/* Subtle wax seal glint */
-@keyframes seal-glint {
-  0% {
-    transform: translateX(-140%) rotate(24deg);
-    opacity: 0;
-  }
-  45% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateX(180%) rotate(24deg);
-    opacity: 0;
-  }
-}
-
-.seal-glint-active {
-  animation: seal-glint 0.95s ease-out forwards;
-}
-
 /* Mist droplets falling in terrarium */
 @keyframes mist-fall {
   0% {
@@ -243,7 +230,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .museum-spin-slow,
-  .seal-glint-active,
   .mist-drop,
   .stamp-seal-anim,
   .cork-pop-active,

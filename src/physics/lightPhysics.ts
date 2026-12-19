@@ -196,37 +196,48 @@ export function computeLightPhysics(rawSunProgress: number): LightPhysicsState {
 
   const ambientColor = `rgb(${ambientRgb.r}, ${ambientRgb.g}, ${ambientRgb.b})`;
 
-  // Stage background & wall filter (separated from self-luminous elements)
+  // Stage background & wall filter (separated from self-luminous elements; returns 'none' in neutral daytime
+  // so Chromium renders stage-bg via the direct crisp native image path without offscreen FBO resampling!)
   const bgBrightness = lerp(
     lerp(1.03, 1.0, smoothstep(0.15, 0.55, p)) - duskFactor * 0.1,
     0.42,
     nightFactor
   );
   const bgSaturate = lerp(
-    lerp(0.95, 1.06, smoothstep(0.15, 0.55, p)) + duskFactor * 0.14,
+    lerp(0.95, 1.02, smoothstep(0.15, 0.55, p)) + duskFactor * 0.14,
     0.72,
     nightFactor
   );
   const bgContrast = lerp(1.0, 1.07, nightFactor);
   const bgSepia = duskFactor * 0.16;
   const bgHue = lerp(0, 12, nightFactor) - duskFactor * 6;
-  const stageBgFilter = `brightness(${bgBrightness.toFixed(3)}) saturate(${bgSaturate.toFixed(3)}) contrast(${bgContrast.toFixed(3)}) sepia(${bgSepia.toFixed(3)}) hue-rotate(${bgHue.toFixed(1)}deg)`;
+  const bgParts: string[] = [];
+  if (Math.abs(bgBrightness - 1) > 0.015) bgParts.push(`brightness(${bgBrightness.toFixed(3)})`);
+  if (Math.abs(bgSaturate - 1) > 0.025) bgParts.push(`saturate(${bgSaturate.toFixed(3)})`);
+  if (Math.abs(bgContrast - 1) > 0.01) bgParts.push(`contrast(${bgContrast.toFixed(3)})`);
+  if (bgSepia > 0.01) bgParts.push(`sepia(${bgSepia.toFixed(3)})`);
+  if (Math.abs(bgHue) > 0.5) bgParts.push(`hue-rotate(${bgHue.toFixed(1)}deg)`);
+  const stageBgFilter = bgParts.length > 0 ? bgParts.join(' ') : 'none';
 
-  // Inherent vessel WebP filter (keeps glass texture crisp while darkening naturally at night;
-  // emissive layers live OUTSIDE this filter!)
+  // Inherent vessel WebP filter (returns 'none' in neutral daytime so glass vessels stay razor-sharp!)
   const vBrightness = lerp(
-    lerp(1.02, 1.01, smoothstep(0.15, 0.55, p)) - duskFactor * 0.06,
+    lerp(1.02, 1.0, smoothstep(0.15, 0.55, p)) - duskFactor * 0.06,
     0.5,
     nightFactor
   );
   const vSaturate = lerp(
-    lerp(0.96, 1.05, smoothstep(0.15, 0.55, p)) + duskFactor * 0.12,
+    lerp(0.96, 1.02, smoothstep(0.15, 0.55, p)) + duskFactor * 0.12,
     0.76,
     nightFactor
   );
   const vContrast = lerp(1.0, 1.08, nightFactor);
   const vHue = lerp(0, 10, nightFactor) - duskFactor * 4;
-  const vesselBaseFilter = `brightness(${vBrightness.toFixed(3)}) saturate(${vSaturate.toFixed(3)}) contrast(${vContrast.toFixed(3)}) hue-rotate(${vHue.toFixed(1)}deg)`;
+  const vParts: string[] = [];
+  if (Math.abs(vBrightness - 1) > 0.015) vParts.push(`brightness(${vBrightness.toFixed(3)})`);
+  if (Math.abs(vSaturate - 1) > 0.025) vParts.push(`saturate(${vSaturate.toFixed(3)})`);
+  if (Math.abs(vContrast - 1) > 0.01) vParts.push(`contrast(${vContrast.toFixed(3)})`);
+  if (Math.abs(vHue) > 0.5) vParts.push(`hue-rotate(${vHue.toFixed(1)}deg)`);
+  const vesselBaseFilter = vParts.length > 0 ? vParts.join(' ') : 'none';
 
   // Silhouette-masked damper to suppress baked-in daytime top-left window glares at night
   const bakedHighlightDamper = clamp(nightFactor * 0.78 + duskFactor * 0.16, 0, 0.82);
@@ -236,19 +247,19 @@ export function computeLightPhysics(rawSunProgress: number): LightPhysicsState {
   const prismStrength = hasDirectSun
     ? clamp((directSunStrength - 0.05) / 0.95, 0, 1)
     : 0;
-  // Morning: gentle pastel beam; Afternoon: vibrant full-spectrum beam;
-  // Dusk: visibly elongated warm-orange sunset dispersion before extinguishing at Night!
+  // Restrained, atmospheric optical dispersion (low-saturation museum realism, never neon)
   const prismBeamOpacity = hasDirectSun
     ? clamp(
-        prismStrength * (0.56 + afternoonFactor * 0.42 + duskFactor * 0.72) * (1 - morningFactor * 0.22),
+        prismStrength * (0.48 + afternoonFactor * 0.26 + duskFactor * 0.34) * (1 - morningFactor * 0.16),
         0,
-        0.96
+        0.74
       )
     : 0;
-  const prismAngleDeg = lerp(15, 29, sunElevation) - duskFactor * 12;
-  const prismLengthScale = 0.92 + (1 - sunElevation) * 0.42 + duskFactor * 0.36;
-  const prismWidthScale = 0.88 + afternoonFactor * 0.24 - morningFactor * 0.08 + duskFactor * 0.08;
-  const prismHueShiftDeg = -duskFactor * 22 + morningFactor * 6;
+  // Exits gently across the quiet right wall rather than slashing down across the white stone shelf
+  const prismAngleDeg = lerp(8, 17, sunElevation) - duskFactor * 5;
+  const prismLengthScale = 0.9 + (1 - sunElevation) * 0.28 + duskFactor * 0.22;
+  const prismWidthScale = 0.92 + afternoonFactor * 0.14 - morningFactor * 0.06 + duskFactor * 0.06;
+  const prismHueShiftDeg = -duskFactor * 18 + morningFactor * 5;
 
   const prism: PrismOpticalState = {
     beamOpacity: prismBeamOpacity,
