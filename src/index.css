@@ -1,80 +1,78 @@
 @import "tailwindcss";
-@import "./styles/doki-tokens.css";
 
 @layer base {
   :root {
-    --font-sans: var(--doki-font-sans);
+    --sun-progress: 0.52;
+    --font-museum-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-museum-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC",
+      "SimSun", Georgia, serif;
+    --museum-wall-deep: #5a5d52;
+    --museum-wall-mid: #747769;
+    --museum-wall-light: #898b7c;
   }
 
   html,
   body,
   #root {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    background: transparent;
-    color: #1d1d1f;
     margin: 0;
     padding: 0;
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100%;
+    font-family: var(--font-museum-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--museum-wall-mid);
+    color: #f4f1ea;
   }
 }
 
-/* Crisp VisionOS Translucent Light Glass */
-.liquid-glass-card {
-  background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 8px 30px rgba(31, 38, 135, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+.font-museum-serif {
+  font-family: var(--font-museum-serif);
 }
 
-/* Smoked Translucent Dark Glass for Hardware Modules (ECG & Warp Gate) */
-.liquid-glass-dark {
-  background: rgba(15, 18, 26, 0.72);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 8px 30px rgba(15, 23, 42, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+/* Seamless museum grey-green matte wall backdrop */
+.museum-wall-backdrop {
+  background:
+    radial-gradient(ellipse 85% 75% at 28% 12%, rgba(208, 204, 186, 0.34), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 88% 82%, rgba(45, 49, 41, 0.36), transparent 62%),
+    linear-gradient(155deg, #626458 0%, #7d8072 36%, #6a6e60 72%, #595c51 100%);
 }
 
-/* Crisp, Non-Blurry Hover Interaction (No scale(), No :has() dimming) */
-.bento-card {
-  translate: 0 0;
+/* Whisper-quiet museum micro-tag beside each vessel */
+.vessel-micro-tag {
+  background: rgba(28, 31, 27, 0.46);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(250, 247, 240, 0.94);
+  box-shadow: 0 6px 20px rgba(15, 18, 14, 0.18);
   transition:
-    translate 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.28s ease,
-    border-color 0.28s ease,
-    box-shadow 0.28s ease;
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    border-color 0.24s ease;
 }
 
-@media (hover: hover) {
-  .bento-card.liquid-glass-card:hover {
-    translate: 0 -2px;
-    background: rgba(255, 255, 255, 0.7);
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow:
-      0 12px 34px rgba(31, 38, 135, 0.11),
-      inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  }
-
-  .bento-card.liquid-glass-dark:hover {
-    translate: 0 -2px;
-    background: rgba(15, 18, 26, 0.8);
-    border-color: rgba(255, 255, 255, 0.28);
-    box-shadow:
-      0 12px 34px rgba(15, 23, 42, 0.24),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  }
+.vessel-micro-tag:hover {
+  background: rgba(28, 31, 27, 0.68);
+  border-color: rgba(255, 255, 255, 0.38);
 }
 
-/* Vinyl continuous rotation without reset on pause */
-@keyframes vinyl-spin {
+/* Subtle elliptical contact shadow under vessels, shifted slightly down-right per upper-left light */
+.vessel-contact-shadow {
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(24, 26, 21, 0.44) 0%,
+    rgba(24, 26, 21, 0.2) 52%,
+    rgba(24, 26, 21, 0) 78%
+  );
+  filter: blur(5px);
+}
+
+/* Gentle continuous spin for turntable specular arc */
+@keyframes museum-vinyl-spin {
   from {
     transform: rotate(0deg);
   }
@@ -83,67 +81,119 @@
   }
 }
 
-.vinyl-disc {
-  animation: vinyl-spin 8s linear infinite;
+.museum-spin-slow {
+  animation: museum-vinyl-spin 10s linear infinite;
+}
+
+.museum-spin-paused {
   animation-play-state: paused;
 }
 
-.vinyl-disc.is-playing {
-  animation-play-state: running;
+/* Subtle wax seal glint */
+@keyframes seal-glint {
+  0% {
+    transform: translateX(-140%) rotate(24deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(180%) rotate(24deg);
+    opacity: 0;
+  }
 }
 
-/* Sleek Progress Range Slider */
-.glass-range {
+.seal-glint-active {
+  animation: seal-glint 0.95s ease-out forwards;
+}
+
+/* Mist droplets falling in terrarium */
+@keyframes mist-fall {
+  0% {
+    transform: translateY(-6px) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateY(62px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.mist-drop {
+  animation: mist-fall 0.85s cubic-bezier(0.32, 0.08, 0.56, 1) forwards;
+}
+
+/* Postmark stamp fade */
+@keyframes stamp-pop {
+  0% {
+    transform: scale(1.22) rotate(-14deg);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(0.98) rotate(-8deg);
+    opacity: 0.96;
+  }
+  72% {
+    transform: scale(1) rotate(-8deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.03) rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+.stamp-seal-anim {
+  animation: stamp-pop 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Sleek minimalist range input */
+.museum-range {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
 }
 
-.glass-range::-webkit-slider-runnable-track {
-  height: 4px;
+.museum-range::-webkit-slider-runnable-track {
+  height: 3px;
   border-radius: 9999px;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.22);
 }
 
-.glass-range::-webkit-slider-thumb {
+.museum-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
   border-radius: 9999px;
-  background: rgba(28, 28, 30, 0.88);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-  margin-top: -2px;
+  background: #f5efe2;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+  margin-top: -4px;
 }
 
-.glass-range::-moz-range-thumb {
-  width: 8px;
-  height: 8px;
+.museum-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
   border: none;
   border-radius: 9999px;
-  background: rgba(28, 28, 30, 0.88);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  background: #f5efe2;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
 }
 
-/* Clean A4 PDF Export Print Styles for #/cv */
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 14mm;
-  }
-
-  html,
-  body,
-  #root {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-
-  .doki-paper,
-  .doki-glass {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .museum-spin-slow,
+  .seal-glint-active,
+  .mist-drop,
+  .stamp-seal-anim {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
