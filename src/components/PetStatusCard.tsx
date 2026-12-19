@@ -5,9 +5,10 @@ import type { PortalMode } from './ModeTogglePill';
 
 interface PetStatusCardProps {
   mode: PortalMode;
+  onOpenNow: () => void;
 }
 
-export function PetStatusCard({ mode }: PetStatusCardProps) {
+export function PetStatusCard({ mode, onOpenNow }: PetStatusCardProps) {
   const [counterFailed, setCounterFailed] = useState(false);
 
   return (
@@ -19,7 +20,12 @@ export function PetStatusCard({ mode }: PetStatusCardProps) {
       />
 
       {mode === 'fantasy' && !counterFailed ? (
-        <div className="flex flex-col items-center gap-0.5 rounded-xl border border-white/80 bg-white/65 px-2.5 py-1">
+        <button
+          type="button"
+          onClick={onOpenNow}
+          title="查看 Now 近况卡"
+          className="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl border border-white/80 bg-white/65 px-2.5 py-1 transition-colors hover:bg-white/90"
+        >
           <span className="inline-flex items-center gap-1 text-[9px] font-bold tracking-[0.14em] text-[#3a3a3c] uppercase">
             <Sparkles className="h-2.5 w-2.5 text-pink-500" strokeWidth={2} />
             <span>VISITORS</span>
@@ -31,9 +37,14 @@ export function PetStatusCard({ mode }: PetStatusCardProps) {
             className="block h-6 w-auto"
             style={{ imageRendering: 'pixelated' }}
           />
-        </div>
+        </button>
       ) : (
-        <div className="flex flex-col items-center gap-0.5 rounded-xl border border-white/80 bg-white/65 px-3 py-1">
+        <button
+          type="button"
+          onClick={onOpenNow}
+          title="查看 Now 近况卡"
+          className="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl border border-white/80 bg-white/65 px-3 py-1 transition-colors hover:bg-white/90"
+        >
           <span className="inline-flex items-center gap-1 text-[9px] font-semibold tracking-[0.14em] text-[#3a3a3c] uppercase">
             <Users className="h-2.5 w-2.5 text-[#007aff]" strokeWidth={1.9} />
             <span>VISITORS</span>
@@ -42,7 +53,7 @@ export function PetStatusCard({ mode }: PetStatusCardProps) {
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.75)]" />
             <span>PORTAL · ONLINE</span>
           </div>
-        </div>
+        </button>
       )}
     </GlassCard>
   );

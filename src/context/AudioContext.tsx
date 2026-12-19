@@ -18,6 +18,7 @@ interface AudioContextValue {
   togglePlay: () => void;
   nextTrack: () => void;
   prevTrack: () => void;
+  selectTrack: (index: number) => void;
   seekTo: (time: number) => void;
   analyserRef: React.RefObject<AnalyserNode | null>;
 }
@@ -121,6 +122,14 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     loadAndPlay(prevIndex, true);
   }, [currentTrackIndex, loadAndPlay]);
 
+  const selectTrack = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= PLAYLIST.length) return;
+      loadAndPlay(index, true);
+    },
+    [loadAndPlay]
+  );
+
   const seekTo = useCallback((time: number) => {
     const audio = audioRef.current;
     if (!audio || !Number.isFinite(time)) return;
@@ -201,6 +210,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         togglePlay,
         nextTrack,
         prevTrack,
+        selectTrack,
         seekTo,
         analyserRef,
       }}

@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@import "./styles/doki-tokens.css";
 
 @layer base {
   :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-      "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-sans: var(--doki-font-sans);
   }
 
   html,
@@ -124,4 +124,26 @@
   border-radius: 9999px;
   background: rgba(28, 28, 30, 0.88);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* Clean A4 PDF Export Print Styles for #/cv */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .doki-paper,
+  .doki-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
 }

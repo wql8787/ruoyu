@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, TrainFront } from 'lucide-react';
+import { ArrowUpRight, Compass, TrainFront } from 'lucide-react';
+import { buildConstellationHref, CONSTELLATION } from '../config/constellation';
 import { GlassCard } from './GlassCard';
+import type { PortalMode } from './ModeTogglePill';
 
 interface StarParticle {
   angle: number;
@@ -10,7 +12,12 @@ interface StarParticle {
   alpha: number;
 }
 
-export function WarpGateCard() {
+interface WarpGateCardProps {
+  mode: PortalMode;
+  onOpenStarMap: () => void;
+}
+
+export function WarpGateCard({ mode, onOpenStarMap }: WarpGateCardProps) {
   const galaxyRef = useRef<HTMLDivElement | null>(null);
   const starCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLAnchorElement | null>(null);
@@ -135,9 +142,23 @@ export function WarpGateCard() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onOpenStarMap();
+        }}
+        title="打开星群星图"
+        aria-label="打开星群导航星图"
+        className="absolute top-3 right-3 z-30 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/35 text-white/80 backdrop-blur-md transition-colors hover:border-cyan-300/50 hover:bg-black/55 hover:text-cyan-200"
+      >
+        <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
+      </button>
+
       <a
         ref={containerRef}
-        href="https://blog.doki.top"
+        href={buildConstellationHref(CONSTELLATION.blog, mode)}
         target="_blank"
         rel="noopener noreferrer"
         className="group relative flex h-full w-full items-center justify-center overflow-hidden"

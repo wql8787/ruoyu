@@ -1,13 +1,32 @@
 import { Palette, Sparkles, Stethoscope } from 'lucide-react';
 import { GlassCard } from './GlassCard';
 
+interface ProfileCardProps {
+  onNavigate: (hashHref: string) => void;
+}
+
 const TAGS = [
-  { label: 'Nursing', icon: Stethoscope, accent: 'text-rose-500' },
-  { label: 'Yuri · ACG', icon: Sparkles, accent: 'text-pink-500' },
-  { label: 'AI Art', icon: Palette, accent: 'text-sky-500' },
+  {
+    label: 'Nursing',
+    href: '#/lab',
+    icon: Stethoscope,
+    accent: 'text-rose-500',
+  },
+  {
+    label: 'Yuri · ACG',
+    href: '#/gallery?tab=acg',
+    icon: Sparkles,
+    accent: 'text-pink-500',
+  },
+  {
+    label: 'AI Art',
+    href: '#/gallery?tab=art',
+    icon: Palette,
+    accent: 'text-sky-500',
+  },
 ];
 
-export function ProfileCard() {
+export function ProfileCard({ onNavigate }: ProfileCardProps) {
   return (
     <GlassCard className="col-span-1 flex flex-col justify-center px-6 py-6 md:col-span-2 md:row-span-2 md:px-7">
       <div className="flex items-center gap-4">
@@ -40,13 +59,15 @@ export function ProfileCard() {
         {TAGS.map((tag) => {
           const Icon = tag.icon;
           return (
-            <span
+            <button
               key={tag.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/68 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#1d1d1f] shadow-[0_2px_10px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.92)]"
+              type="button"
+              onClick={() => onNavigate(tag.href)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/80 bg-white/68 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#1d1d1f] shadow-[0_2px_10px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.92)] transition-colors hover:border-white hover:bg-white/92"
             >
               <Icon className={`h-3.5 w-3.5 ${tag.accent}`} strokeWidth={1.85} />
               <span>{tag.label}</span>
-            </span>
+            </button>
           );
         })}
       </div>
