@@ -7,6 +7,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface PrismVesselProps {
   onOpenGallery: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 /**
@@ -18,7 +21,13 @@ interface PrismVesselProps {
  *   Left facet catches subtle warm-amber bounce from neighboring 02_amber_ecg; upper-right ridge
  *   catches a hairline cool silver-moonlight edge highlight.
  */
-export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProps) {
+export function PrismVessel({
+  onOpenGallery,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: PrismVesselProps) {
   const { light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, sweep: 0 });
@@ -215,8 +224,12 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
       {!isMobile && (
         <VesselMicroTag
           label="画廊"
-          visible={hovered}
+          visible={Boolean(tagActive ?? hovered)}
+          side="right"
           onClick={onOpenGallery}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-prism"
           positionClass="top-[14%] -right-2 translate-x-full"
         />
       )}

@@ -9,6 +9,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface WaterBasinVesselProps {
   onOpenChimes: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 interface Ripple {
@@ -47,7 +50,13 @@ const CHIME_BARS = [
  * - All 8 glass chime bars follow true length-dependent simple-pendulum damped oscillation.
  * - Sound triggers cleanly on BOTH pointerenter (sweep) AND click (never swallowed by debounce).
  */
-export function WaterBasinVessel({ onOpenChimes, isMobile = false }: WaterBasinVesselProps) {
+export function WaterBasinVessel({
+  onOpenChimes,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: WaterBasinVesselProps) {
   const { lastMelody, recordChimeNote, light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [replaying, setReplaying] = useState(false);
@@ -491,8 +500,12 @@ export function WaterBasinVessel({ onOpenChimes, isMobile = false }: WaterBasinV
       {!isMobile && (
         <VesselMicroTag
           label="水琴"
-          visible={hovered}
+          visible={Boolean(tagActive ?? hovered)}
+          side="left"
           onClick={onOpenChimes}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-water-basin"
           positionClass="top-[12%] -left-1 -translate-x-full"
         />
       )}

@@ -8,6 +8,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface AmberEcgVesselProps {
   onOpenPulse: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 /** Synthesizes one normalized P-QRS-T cardiac cycle sample for phase in [0, 1) */
@@ -32,7 +35,13 @@ export function sampleEcgCycle(phase: number): number {
  *   radiates layered amber light onto its shelf, wall, neighboring prism, and bottle below,
  *   breathing in exact sync with live heart rate & R-wave peaks.
  */
-export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVesselProps) {
+export function AmberEcgVessel({
+  onOpenPulse,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: AmberEcgVesselProps) {
   const { bpm, boostBpm, light, emitHeartPulse } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [pulseGlow, setPulseGlow] = useState(0);
@@ -337,8 +346,12 @@ export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVessel
       {!isMobile && (
         <VesselMicroTag
           label="脉搏"
-          visible={hovered}
+          visible={Boolean(tagActive ?? hovered)}
+          side="left"
           onClick={onOpenPulse}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-amber-ecg"
           positionClass="top-[12%] -left-2 -translate-x-full"
         />
       )}
