@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { messageBottleUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { MUSEUM_OWNER } from '../../data/museum';
@@ -121,7 +122,7 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
         style={hovered ? { transform: 'translateY(-2px)' } : undefined}
       >
         <div key={`cork-${corkPopKey}`} className={corkPopKey > 0 ? 'cork-pop-active' : ''}>
-          <VesselBaseImage src="./assets/museum/06_message_bottle.webp" alt="软木塞信封瓶" />
+          <VesselBaseImage src={messageBottleUrl} alt="软木塞信封瓶" />
 
           {/* Nighttime subtle warm-amber shoulder rim glow borrowed from 02_amber_ecg above */}
           {nf > 0.1 && (
@@ -133,10 +134,10 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
                 mixBlendMode: 'screen',
                 background:
                   'radial-gradient(ellipse 74% 34% at 44% 18%, rgba(255, 186, 94, 0.56) 0%, rgba(235, 148, 56, 0.18) 52%, transparent 82%)',
-                maskImage: 'url("./assets/museum/06_message_bottle.webp")',
+                maskImage: `url("${messageBottleUrl}")`,
                 maskSize: '100% 100%',
                 maskRepeat: 'no-repeat',
-                WebkitMaskImage: 'url("./assets/museum/06_message_bottle.webp")',
+                WebkitMaskImage: `url("${messageBottleUrl}")`,
                 WebkitMaskSize: '100% 100%',
                 WebkitMaskRepeat: 'no-repeat',
               }}
@@ -152,10 +153,10 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
               mixBlendMode: 'screen',
               background:
                 'radial-gradient(ellipse 68% 48% at 50% 56%, rgba(255, 232, 182, 0.72) 0%, rgba(244, 184, 102, 0.24) 52%, transparent 84%)',
-              maskImage: 'url("./assets/museum/06_message_bottle.webp")',
+              maskImage: `url("${messageBottleUrl}")`,
               maskSize: '100% 100%',
               maskRepeat: 'no-repeat',
-              WebkitMaskImage: 'url("./assets/museum/06_message_bottle.webp")',
+              WebkitMaskImage: `url("${messageBottleUrl}")`,
               WebkitMaskSize: '100% 100%',
               WebkitMaskRepeat: 'no-repeat',
             }}

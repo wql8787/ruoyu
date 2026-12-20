@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { terrariumUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { SproutSvg } from '../hall/SproutSvg';
@@ -123,7 +124,7 @@ export function TerrariumVessel({ onOpenNotes, isMobile = false }: TerrariumVess
 
       {/* Inherent terrarium glass jar WebP */}
       <VesselBaseImage
-        src="./assets/museum/07_terrarium.webp"
+        src={terrariumUrl}
         alt="生态苔藓嫩芽罐"
         extraFilter={misted ? 'brightness(1.07) saturate(1.1)' : undefined}
       />
