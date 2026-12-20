@@ -263,18 +263,18 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-gradient-to-b from-[#16110d] via-[#1c1610] to-[#130f0b] text-[#f4ecdf]">
       {/* Quiet museum exhibit header */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 pt-5 pb-4 pr-16 sm:px-8">
-        <div className="flex items-center gap-4">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-5 pb-4 pr-14 sm:px-8 sm:pr-16">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={onBack}
             data-testid="room-back-btn"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6c88c]/22 bg-[#261e16]/75 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#ede1cb] backdrop-blur-md transition-colors hover:border-[#e6c88c]/45 hover:bg-[#31261c]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c88c]/22 bg-[#261e16]/75 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#ede1cb] backdrop-blur-md transition-colors hover:border-[#e6c88c]/45 hover:bg-[#31261c]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] tracking-[0.26em] text-[#b99e74] uppercase">
               Exhibit 02 · Amber Oscilloscope
             </p>
@@ -287,9 +287,9 @@ export default function PulseRoom({ onBack }: PulseRoomProps) {
         <button
           type="button"
           onClick={() => setSheetOpen((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6c88c]/25 bg-[#2a2118]/75 px-3.5 py-1.5 text-xs tracking-[0.1em] text-[#ecdcb9] transition-colors hover:border-[#e6c88c]/50"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c88c]/25 bg-[#2a2118]/75 px-3.5 py-1.5 text-xs tracking-[0.1em] text-[#ecdcb9] transition-colors hover:border-[#e6c88c]/50"
         >
-          <BookOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
           <span>{sheetOpen ? '收起小抄' : 'II 导联小抄'}</span>
         </button>
       </header>

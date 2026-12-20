@@ -250,9 +250,9 @@ export function computeLightPhysics(rawSunProgress: number): LightPhysicsState {
   // Restrained, atmospheric optical dispersion (low-saturation museum realism, never neon)
   const prismBeamOpacity = hasDirectSun
     ? clamp(
-        prismStrength * (0.48 + afternoonFactor * 0.26 + duskFactor * 0.34) * (1 - morningFactor * 0.16),
+        prismStrength * (0.64 + afternoonFactor * 0.28 + duskFactor * 0.32) * (1 - morningFactor * 0.14),
         0,
-        0.74
+        0.92
       )
     : 0;
   // Exits gently across the quiet right wall rather than slashing down across the white stone shelf

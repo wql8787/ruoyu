@@ -5,6 +5,7 @@ import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { MUSEUM_OWNER } from '../../data/museum';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface MessageBottleVesselProps {
@@ -119,10 +120,17 @@ export function MessageBottleVessel({
       data-vessel="message-bottle"
       data-stamp-count={stampKey}
     >
-      {/* Dynamic directional contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[12%] h-[5%] w-[78%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow + clipped smoked acrylic bridge micro-frosted reflection */}
+      <VesselGrounding
+        src={messageBottleUrl}
+        surface="acrylic"
+        material="clear-glass"
+        contactLeftPct={3.0}
+        contactWidthPct={94.0}
+        arcRisePct={2.8}
+        frontShelfClearPct={2.35}
+        reflectionScaleY={0.38}
+        isMobile={isMobile}
       />
 
       {/* Bottle floats gently up 2px on hover + elastic cork bounce on stamp */}

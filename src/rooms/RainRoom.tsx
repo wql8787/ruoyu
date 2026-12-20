@@ -9,6 +9,7 @@ import {
   SkipForward,
   TrainFront,
 } from 'lucide-react';
+import { lightOverWaterUrl } from '../assets/gallery';
 import { museumAudio } from '../audio/museumAudio';
 import { useMuseum } from '../context/MuseumContext';
 
@@ -129,7 +130,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
 
     const fillInitialFog = () => {
       fogCtx.globalCompositeOperation = 'source-over';
-      fogCtx.fillStyle = 'rgba(222, 230, 235, 0.38)';
+      fogCtx.fillStyle = 'rgba(218, 227, 235, 0.30)';
       fogCtx.fillRect(0, 0, width, height);
     };
 
@@ -162,7 +163,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
       // Slowly re-condense mist back onto wiped regions every few frames
       if (!prefersReduced && frame % 3 === 0) {
         fogCtx.globalCompositeOperation = 'source-over';
-        fogCtx.fillStyle = 'rgba(220, 228, 234, 0.0068)';
+        fogCtx.fillStyle = 'rgba(218, 227, 235, 0.0056)';
         fogCtx.fillRect(0, 0, width, height);
       }
 
@@ -365,13 +366,13 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         lastWipeRef.current = null;
       }}
     >
-      {/* Crisp enlarged window scenery underneath the fogged glass (gently lifted & warm so wiped trails feel wet and luminous) */}
+      {/* Crisp enlarged real window scenery (light-over-water.webp) underneath fogged glass */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center scale-[1.03]"
         style={{
-          backgroundImage: 'url("./assets/footprints/chongqing-twilight.webp")',
-          filter: 'brightness(0.95) saturate(1.06) contrast(0.95)',
+          backgroundImage: `url("${lightOverWaterUrl}")`,
+          filter: 'brightness(0.84) saturate(1.04) contrast(1.04)',
         }}
       />
 
@@ -393,22 +394,22 @@ export default function RainRoom({ onBack }: RainRoomProps) {
       <header
         onPointerDown={(e) => e.stopPropagation()}
         onPointerMove={(e) => e.stopPropagation()}
-        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-5 pb-4 pr-16 sm:px-8"
+        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-5 pb-4 pr-14 sm:px-8 sm:pr-16"
       >
         <div
           data-testid="rain-header-capsule"
-          className="flex items-center gap-4 rounded-2xl border border-white/22 bg-[#141c24]/68 px-3.5 py-2.5 pr-5 shadow-[0_10px_28px_rgba(8,12,18,0.34)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:py-2.5 sm:pr-6"
+          className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/24 bg-[#121a22]/74 px-3.5 py-2.5 pr-4 shadow-[0_10px_28px_rgba(8,12,18,0.38)] backdrop-blur-xl sm:gap-4 sm:rounded-full sm:px-4 sm:py-2.5 sm:pr-6"
         >
           <button
             type="button"
             onClick={onBack}
             data-testid="room-back-btn"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div className="flex flex-col justify-center gap-0.5 py-0.5">
+          <div className="flex min-w-0 flex-col justify-center gap-0.5 py-0.5">
             <p className="text-[10px] leading-none tracking-[0.22em] text-white/68 uppercase">
               Exhibit 05 · Rainy Window
             </p>
@@ -417,7 +418,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
             </h1>
           </div>
         </div>
-        <span className="hidden rounded-full border border-white/20 bg-[#141c24]/64 px-4 py-2 text-[11px] tracking-[0.12em] text-[#f0ebe0] backdrop-blur-xl sm:inline-block">
+        <span className="hidden rounded-full border border-white/22 bg-[#121a22]/72 px-4 py-2 text-[11px] tracking-[0.12em] text-[#f2ede2] backdrop-blur-xl sm:inline-block">
           划过窗面可擦开雾气
         </span>
       </header>
@@ -427,7 +428,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         <div
           onPointerDown={(e) => e.stopPropagation()}
           onPointerMove={(e) => e.stopPropagation()}
-          className="grid w-full max-w-3xl grid-cols-1 gap-5 rounded-2xl border border-white/22 bg-[#141c24]/64 p-5 shadow-[0_28px_80px_rgba(8,12,18,0.52)] backdrop-blur-xl sm:p-6 md:grid-cols-12"
+          className="grid w-full max-w-3xl grid-cols-1 gap-5 rounded-2xl border border-white/24 bg-[#121a22]/72 p-5 shadow-[0_28px_80px_rgba(8,12,18,0.56)] backdrop-blur-xl sm:p-6 md:grid-cols-12"
         >
           {/* Left: Now playing + progress + transport */}
           <div className="flex flex-col justify-between md:col-span-6">
@@ -539,7 +540,7 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         onPointerMove={(e) => e.stopPropagation()}
         className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-6 sm:px-8"
       >
-        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-white/20 bg-[#141c24]/66 px-5 py-3.5 backdrop-blur-xl sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-white/22 bg-[#121a22]/74 px-5 py-3.5 backdrop-blur-xl sm:grid-cols-3">
           <label className="flex items-center gap-2.5 text-xs text-white/82">
             <CloudRain className="h-4 w-4 shrink-0 text-[#b7d6e6]" strokeWidth={1.5} />
             <span className="w-12 shrink-0">雨声</span>

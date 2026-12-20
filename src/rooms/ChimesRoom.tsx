@@ -234,18 +234,18 @@ export default function ChimesRoom({ onBack }: ChimesRoomProps) {
         className="pointer-events-none fixed inset-0 z-0 h-full w-full"
       />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-4 pr-16 sm:px-8">
-        <div className="flex items-center gap-4">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-4 pr-14 sm:px-8 sm:pr-16">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={onBack}
             data-testid="room-back-btn"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#eef5f4] backdrop-blur-md transition-colors hover:border-white/38 hover:bg-white/15"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#eef5f4] backdrop-blur-md transition-colors hover:border-white/38 hover:bg-white/15"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] tracking-[0.26em] text-[#9eb9bc] uppercase">
               Exhibit 04 · Water Chimes
             </p>

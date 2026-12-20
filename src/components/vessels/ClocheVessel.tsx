@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { clocheUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface ClocheVesselProps {
@@ -179,10 +180,17 @@ export function ClocheVessel({
       data-dragging={dragging ? 'true' : 'false'}
       data-celestial={nf > 0.65 ? 'moon' : 'sun'}
     >
-      {/* Dynamic directional contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[12%] h-[7%] w-[82%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow + clipped walnut top micro-reflection */}
+      <VesselGrounding
+        src={clocheUrl}
+        surface="walnut"
+        material="wood"
+        contactLeftPct={1.2}
+        contactWidthPct={97.6}
+        arcRisePct={3.4}
+        frontShelfClearPct={0.85}
+        reflectionScaleY={0.34}
+        isMobile={isMobile}
       />
 
       {/* Inherent glass cloche WebP with night darkening & top-left glare damper */}

@@ -9,6 +9,8 @@ interface VesselBaseImageProps {
   damperScale?: number;
   /** Optional warm night internal tint (e.g. amber bottle stays warmer inside at night) */
   nightWarmOverlayOpacity?: number;
+  /** Subtle warm-white upward stone bounce light on vessel bottom rim (daytime white stone shelves) */
+  stoneBounceOpacity?: number;
   className?: string;
 }
 
@@ -26,12 +28,14 @@ export function VesselBaseImage({
   extraFilter,
   damperScale = 1,
   nightWarmOverlayOpacity = 0,
+  stoneBounceOpacity = 0,
   className = '',
 }: VesselBaseImageProps) {
   const { light } = useMuseum();
   const baseFilter = light.vesselBaseFilter === 'none' ? '' : light.vesselBaseFilter;
   const combinedFilter = [baseFilter, extraFilter].filter(Boolean).join(' ').trim();
   const damperOpacity = Math.min(0.9, light.bakedHighlightDamper * damperScale);
+  const effectiveStoneBounce = stoneBounceOpacity * (1 - light.nightFactor * 0.85);
 
   return (
     <div className={`pointer-events-none relative z-10 w-full ${className}`}>
@@ -75,6 +79,26 @@ export function VesselBaseImage({
             mixBlendMode: 'soft-light',
             background:
               'radial-gradient(ellipse 68% 58% at 50% 56%, rgba(255, 178, 72, 0.92) 0%, rgba(235, 134, 40, 0.42) 55%, rgba(28, 36, 52, 0) 100%)',
+            maskImage: `url("${src}")`,
+            maskSize: '100% 100%',
+            maskRepeat: 'no-repeat',
+            WebkitMaskImage: `url("${src}")`,
+            WebkitMaskSize: '100% 100%',
+            WebkitMaskRepeat: 'no-repeat',
+          }}
+        />
+      )}
+
+      {/* Subtle warm-white upward bounce light from bright white stone plinths along base rim */}
+      {effectiveStoneBounce > 0.01 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: effectiveStoneBounce,
+            mixBlendMode: 'screen',
+            background:
+              'linear-gradient(0deg, rgba(255, 250, 238, 0.72) 0%, rgba(255, 246, 228, 0.24) 7%, rgba(255, 246, 228, 0) 15%)',
             maskImage: `url("${src}")`,
             maskSize: '100% 100%',
             maskRepeat: 'no-repeat',

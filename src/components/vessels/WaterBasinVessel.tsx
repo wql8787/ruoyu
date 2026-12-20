@@ -4,6 +4,7 @@ import { waterBasinUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface WaterBasinVesselProps {
@@ -375,28 +376,11 @@ export function WaterBasinVessel({
       data-vessel="water-basin"
       data-caustic-strength={light.causticStrength.toFixed(3)}
     >
-      {/* Daytime golden underwater caustic light pool projected onto front stone plinth (fades strictly to 0 at night) */}
-      {light.causticStrength > 0.02 && (
-        <div
-          aria-hidden="true"
-          data-testid="water-caustic-pool"
-          className="pointer-events-none absolute -bottom-[8%] left-[10%] z-0 h-[16%] w-[82%] rounded-full transition-all duration-500"
-          style={{
-            opacity: light.causticStrength * 0.92,
-            transform: `translateX(${light.causticShiftPct.toFixed(1)}%)`,
-            mixBlendMode: 'screen',
-            background:
-              'radial-gradient(ellipse 66% 58% at 46% 50%, rgba(255, 226, 146, 0.54) 0%, rgba(255, 210, 124, 0.24) 44%, rgba(196, 234, 244, 0.12) 68%, transparent 86%)',
-            filter: 'blur(9px)',
-          }}
-        />
-      )}
-
       {/* Nighttime tranquil cool silver-blue lunar water reflection below rim */}
       {nf > 0.15 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[5%] left-[16%] z-0 h-[11%] w-[68%] rounded-full transition-opacity duration-500"
+          className="pointer-events-none absolute -bottom-[2.5%] left-[22%] z-0 h-[7%] w-[56%] rounded-full transition-opacity duration-500"
           style={{
             opacity: nf * 0.34,
             mixBlendMode: 'screen',
@@ -407,14 +391,21 @@ export function WaterBasinVessel({
         />
       )}
 
-      {/* Dynamic contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[14%] h-[6.5%] w-[74%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow (cool-blue water shadow + golden caustic spots) + clipped white stone micro-reflection */}
+      <VesselGrounding
+        src={waterBasinUrl}
+        surface="stone"
+        material="water-glass"
+        contactLeftPct={12.0}
+        contactWidthPct={76.0}
+        arcRisePct={5.0}
+        frontShelfClearPct={4.8}
+        reflectionScaleY={0.36}
+        isMobile={isMobile}
       />
 
-      {/* Inherent water basin WebP */}
-      <VesselBaseImage src={waterBasinUrl} alt="浅水玻璃风铃钵" />
+      {/* Inherent water basin WebP with subtle warm-white stone bounce on lower rim */}
+      <VesselBaseImage src={waterBasinUrl} alt="浅水玻璃风铃钵" stoneBounceOpacity={0.32} />
 
       {/* 8 suspended frosted-glass chime bars with true length-dependent pendulum physics */}
       <div
