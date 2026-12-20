@@ -3,6 +3,7 @@ import { amberEcgUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface AmberEcgVesselProps {
@@ -297,10 +298,16 @@ export function AmberEcgVessel({
         />
       )}
 
-      {/* Dynamic contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[2%] left-[20%] h-[8%] w-[64%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow (with warm amber transmission core) + clipped white stone micro-reflection */}
+      <VesselGrounding
+        src={amberEcgUrl}
+        surface="stone"
+        material="amber-glass"
+        footprintLeftPct={31}
+        footprintWidthPct={38}
+        reflectionClipHeightPct={5.8}
+        reflectionScaleY={0.35}
+        isMobile={isMobile}
       />
 
       {/* Inherent amber glass WebP — keeps warm amber glass luminance slightly warmer at night */}
@@ -309,6 +316,7 @@ export function AmberEcgVessel({
         alt="琥珀茶瓶脉搏仪"
         damperScale={0.72}
         nightWarmOverlayOpacity={nf * 0.85}
+        stoneBounceOpacity={0.28}
         extraFilter={nf > 0.2 ? `brightness(${(1 + nf * 0.24).toFixed(3)}) saturate(${(1 + nf * 0.35).toFixed(3)})` : undefined}
       />
 

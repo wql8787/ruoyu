@@ -26,7 +26,7 @@ function ShelfPlinth({
   amberSplash?: number;
 }) {
   return (
-    <div className="relative mx-auto -mt-1.5 w-full">
+    <div className="relative z-[1] mx-auto -mt-1.5 w-full">
       {variant === 'walnut' ? (
         <div
           className="relative h-3.5 w-full rounded-[3px] bg-gradient-to-b from-[#7a5234] via-[#5e3d25] to-[#442b19] shadow-[0_12px_24px_rgba(16,20,15,0.38)] transition-[filter] duration-500"
@@ -141,7 +141,7 @@ export function MobileHallView({ onNavigate }: MobileHallViewProps) {
       <main className="relative z-10 mx-auto max-w-[440px] px-5 pt-1">
         {/* Tier 1: Hero Cloche on Matte Warm Walnut Pedestal */}
         <section className="mb-10 flex flex-col items-center">
-          <div className="w-[54%] max-w-[205px]">
+          <div className="relative z-10 w-[54%] max-w-[205px]">
             <ClocheVessel isMobile onOpenAbout={() => onNavigate('#/about')} />
           </div>
           <div className="w-[86%]">
@@ -192,7 +192,7 @@ export function MobileHallView({ onNavigate }: MobileHallViewProps) {
 
         {/* Tier 3: Water Basin Wind Chimes (full width for comfortable touch sweeping) */}
         <section className="mb-10">
-          <div className="mx-auto w-[86%] max-w-[310px]">
+          <div className="relative z-10 mx-auto w-[86%] max-w-[310px]">
             <WaterBasinVessel isMobile onOpenChimes={() => onNavigate('#/chimes')} />
           </div>
           <ShelfPlinth variant="smoked-stone" filter={light.stageBgFilter} />
@@ -203,7 +203,7 @@ export function MobileHallView({ onNavigate }: MobileHallViewProps) {
 
         {/* Tier 4: Turntable Cloche + Message Bottle on Matte Walnut Shelf */}
         <section className="mb-10">
-          <div className="grid grid-cols-12 items-end gap-3 px-1">
+          <div className="relative z-10 grid grid-cols-12 items-end gap-3 px-1">
             <div className="col-span-8">
               <TurntableVessel isMobile onOpenRain={() => onNavigate('#/rain')} />
             </div>
@@ -224,7 +224,7 @@ export function MobileHallView({ onNavigate }: MobileHallViewProps) {
 
         {/* Tier 5: Terrarium Sprout Jar on Lower Deep Smoked Sage-Stone Ledge */}
         <section className="mb-4 flex flex-col items-center">
-          <div className="w-[60%] max-w-[224px]">
+          <div className="relative z-10 w-[60%] max-w-[224px]">
             <TerrariumVessel isMobile onOpenNotes={() => onNavigate('#/notes')} />
           </div>
           <ShelfPlinth variant="smoked-stone" filter={light.stageBgFilter} />

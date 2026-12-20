@@ -205,7 +205,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 1. Cloche — Upper-left walnut square pedestal */}
         <div
           className={`absolute ${vesselZ('cloche', 'z-[14]')}`}
-          style={{ left: '24.6%', bottom: '49.6%', width: '14.0%' }}
+          style={{ left: '24.6%', bottom: '49.8%', width: '14.0%' }}
           onPointerEnter={() => handleVesselEnter('cloche')}
           onPointerLeave={() => handleVesselLeave('cloche')}
         >
@@ -220,7 +220,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 2. Amber ECG Bottle — Upper-right floating stone shelf (left half) */}
         <div
           className={`absolute ${vesselZ('amber-ecg', 'z-[12]')}`}
-          style={{ left: '51.5%', bottom: '56.9%', width: '14.2%' }}
+          style={{ left: '51.5%', bottom: '57.2%', width: '14.2%' }}
           onPointerEnter={() => handleVesselEnter('amber-ecg')}
           onPointerLeave={() => handleVesselLeave('amber-ecg')}
         >
@@ -235,7 +235,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 3. Optical Prism Cube — Upper-right floating stone shelf (right half) */}
         <div
           className={`absolute ${vesselZ('prism', 'z-[12]')}`}
-          style={{ left: '71.0%', bottom: '57.0%', width: '10.8%' }}
+          style={{ left: '71.0%', bottom: '57.3%', width: '10.8%' }}
           onPointerEnter={() => handleVesselEnter('prism')}
           onPointerLeave={() => handleVesselLeave('prism')}
         >
@@ -250,7 +250,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 6. Message Bottle — Mid-right smoked acrylic bridge shelf */}
         <div
           className={`absolute ${vesselZ('message-bottle', 'z-[16]')}`}
-          style={{ left: '64.5%', bottom: '32.8%', width: '7.0%' }}
+          style={{ left: '64.5%', bottom: '33.2%', width: '7.0%' }}
           onPointerEnter={() => handleVesselEnter('message-bottle')}
           onPointerLeave={() => handleVesselLeave('message-bottle')}
         >
@@ -280,7 +280,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 4. Water Basin Wind Chimes — Lower-left foreground wide stone plinth */}
         <div
           className={`absolute ${vesselZ('water-basin', 'z-[20]')}`}
-          style={{ left: '6.6%', bottom: '7.8%', width: '24.4%' }}
+          style={{ left: '6.6%', bottom: '8.4%', width: '24.4%' }}
           onPointerEnter={() => handleVesselEnter('water-basin')}
           onPointerLeave={() => handleVesselLeave('water-basin')}
         >
@@ -295,7 +295,7 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
         {/* 7. Terrarium Sprout Jar — Lower-right foreground smoked acrylic plinth */}
         <div
           className={`absolute ${vesselZ('terrarium', 'z-[20]')}`}
-          style={{ left: '77.15%', bottom: '7.6%', width: '16.5%' }}
+          style={{ left: '77.15%', bottom: '8.2%', width: '16.5%' }}
           onPointerEnter={() => handleVesselEnter('terrarium')}
           onPointerLeave={() => handleVesselLeave('terrarium')}
         >

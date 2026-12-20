@@ -39,9 +39,9 @@ function extractDominantColors(
           const max = Math.max(r, g, b);
           const min = Math.min(r, g, b);
           const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (lum < 26 || lum > 240) continue;
+          if (lum < 24 || lum > 242) continue;
           const sat = max === 0 ? 0 : (max - min) / max;
-          if (sat < 0.14) continue;
+          if (sat < 0.09) continue;
           const key = `${Math.floor(r / 32)}-${Math.floor(g / 32)}-${Math.floor(b / 32)}`;
           const prev = buckets.get(key) ?? { r: 0, g: 0, b: 0, weight: 0 };
           const w = 1 + sat * sat * 6.5;
@@ -187,7 +187,7 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
               [
                 { id: 'all', label: '全部藏品' },
                 { id: 'acg', label: '动画海报' },
-                { id: 'atmosphere', label: '氛围与旅途' },
+                { id: 'atmosphere', label: '旅途与光影' },
               ] as const
             ).map((tab) => (
               <button
@@ -250,43 +250,61 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
             </section>
           )}
 
-          {/* Atmosphere Art & Chongqing Twilight */}
+          {/* Real Photography: 1 Portrait Hero (row-span-2) + 2x2 Landscapes + Full-Width Banner */}
           {(filter === 'all' || filter === 'atmosphere') && (
-            <section>
+            <section data-testid="gallery-photo-wall">
               <div className="mb-4 flex items-baseline justify-between border-b border-white/10 pb-2">
                 <h2 className="font-museum-serif text-sm tracking-[0.18em] text-white/85">
-                  氛围画与旅途
+                  旅途与光影
                 </h2>
-                <span className="font-mono text-[11px] text-white/45">3 WORKS</span>
+                <span className="font-mono text-[11px] text-white/45">6 WORKS</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.12fr_1fr_1fr] md:gap-4 lg:gap-5">
                 {visiblePieces
                   .filter((p) => p.group === 'atmosphere')
-                  .map((piece) => (
-                    <button
-                      key={piece.id}
-                      type="button"
-                      onClick={() => setSelected(piece)}
-                      data-gallery-item={piece.id}
-                      className="group cursor-pointer text-left focus:outline-none"
-                    >
-                      <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.34)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-white/30">
-                        <img
-                          src={piece.src}
-                          alt={piece.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
-                        <span className="text-[13px] tracking-[0.05em] text-[#f2ede4]">
-                          {piece.title}
-                        </span>
-                        <span className="font-mono text-[11px] text-white/45">{piece.year}</span>
-                      </div>
-                    </button>
-                  ))}
+                  .map((piece) => {
+                    const isHero = piece.layoutSlot === 'portrait-hero';
+                    const isBanner = piece.layoutSlot === 'banner';
+                    const cardClass = isHero
+                      ? 'group flex h-full cursor-pointer flex-col text-left focus:outline-none md:row-span-2'
+                      : isBanner
+                        ? 'group flex cursor-pointer flex-col text-left focus:outline-none md:col-span-3'
+                        : 'group flex cursor-pointer flex-col text-left focus:outline-none';
+                    const frameClass = isHero
+                      ? 'aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/12 bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.34)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-white/30 md:aspect-auto md:min-h-0 md:flex-1'
+                      : isBanner
+                        ? 'aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/12 bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.34)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-white/30 md:aspect-[12/5]'
+                        : 'aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/12 bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.34)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-white/30';
+                    const imgPosClass = isHero ? 'object-[50%_22%]' : 'object-center';
+
+                    return (
+                      <button
+                        key={piece.id}
+                        type="button"
+                        onClick={() => setSelected(piece)}
+                        data-gallery-item={piece.id}
+                        className={cardClass}
+                      >
+                        <div className={frameClass}>
+                          <img
+                            src={piece.src}
+                            alt={piece.title}
+                            loading="lazy"
+                            className={`h-full w-full object-cover ${imgPosClass} transition-transform duration-500 group-hover:scale-[1.03]`}
+                          />
+                        </div>
+                        <div className="mt-2.5 flex shrink-0 items-baseline justify-between gap-2 px-0.5">
+                          <span className="truncate text-[13px] tracking-[0.05em] text-[#f2ede4]">
+                            {piece.title}
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] text-white/45">
+                            {piece.year}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
             </section>
           )}

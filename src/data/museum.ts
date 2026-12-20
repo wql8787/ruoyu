@@ -1,3 +1,12 @@
+import {
+  duskFromWindowUrl,
+  hangingTempleUrl,
+  lightOverWaterUrl,
+  mountainTempleSunUrl,
+  winterMountainMistUrl,
+  yingxianPagodaUrl,
+} from '../assets/gallery';
+
 /**
  * Clean, restrained museum catalog data.
  * Strictly public alias only ("若愚"), no personal/private disclosures,
@@ -88,7 +97,8 @@ export interface GalleryPiece {
   subtitle?: string;
   year: string;
   group: 'acg' | 'atmosphere';
-  aspect: '5:7' | 'wide';
+  aspect: '5:7' | '3:4' | '4:3';
+  layoutSlot?: 'portrait-hero' | 'grid' | 'banner';
   src: string;
   fallbackPalette: [string, string, string];
 }
@@ -195,36 +205,66 @@ export const GALLERY_PIECES: GalleryPiece[] = [
     src: './assets/acg/yuki-yuna.webp',
     fallbackPalette: ['#F48FB1', '#4DB6AC', '#3E5C5A'],
   },
-  // Original atmosphere art & Chongqing twilight
+  // 6 Real Travel & Light Photographs (EXIF stripped, Vite content-hashed)
   {
-    id: 'seaside-sakura-crossing',
-    title: '海边樱花平交道',
-    subtitle: '原创氛围画',
+    id: 'yingxian-pagoda',
+    title: '应县木塔',
     year: '2026',
     group: 'atmosphere',
-    aspect: 'wide',
-    src: './assets/gallery/seaside-sakura-crossing.webp',
-    fallbackPalette: ['#F39DB6', '#6BA7D6', '#4E6278'],
+    aspect: '3:4',
+    layoutSlot: 'portrait-hero',
+    src: yingxianPagodaUrl,
+    fallbackPalette: ['#8E352B', '#6A513E', '#586470'],
   },
   {
-    id: 'glass-galaxy-train',
-    title: '玻璃银河列车',
-    subtitle: '原创氛围画',
+    id: 'winter-mountain-mist',
+    title: '冬山云隙',
     year: '2026',
     group: 'atmosphere',
-    aspect: 'wide',
-    src: './assets/gallery/glass-galaxy-train.webp',
-    fallbackPalette: ['#38BDF8', '#312E81', '#1D3557'],
+    aspect: '4:3',
+    layoutSlot: 'grid',
+    src: winterMountainMistUrl,
+    fallbackPalette: ['#708AA6', '#B9987A', '#475569'],
   },
   {
-    id: 'chongqing-twilight',
-    title: '重庆暮色',
-    subtitle: '旅途记影',
+    id: 'hanging-temple',
+    title: '悬空寺',
     year: '2026',
     group: 'atmosphere',
-    aspect: 'wide',
-    src: './assets/footprints/chongqing-twilight.webp',
-    fallbackPalette: ['#F59E0B', '#3B82F6', '#334155'],
+    aspect: '4:3',
+    layoutSlot: 'grid',
+    src: hangingTempleUrl,
+    fallbackPalette: ['#9D7A58', '#6B7E8C', '#4A433B'],
+  },
+  {
+    id: 'mountain-temple-sun',
+    title: '山寺晴光',
+    year: '2026',
+    group: 'atmosphere',
+    aspect: '4:3',
+    layoutSlot: 'grid',
+    src: mountainTempleSunUrl,
+    fallbackPalette: ['#C89A62', '#5A85B0', '#54463C'],
+  },
+  {
+    id: 'dusk-from-window',
+    title: '归途暮色',
+    year: '2026',
+    group: 'atmosphere',
+    aspect: '4:3',
+    layoutSlot: 'grid',
+    src: duskFromWindowUrl,
+    fallbackPalette: ['#E08446', '#6D728A', '#3B3646'],
+  },
+  {
+    id: 'light-over-water',
+    title: '云隙水光',
+    year: '2025',
+    group: 'atmosphere',
+    aspect: '4:3',
+    layoutSlot: 'banner',
+    src: lightOverWaterUrl,
+    fallbackPalette: ['#7D8B9B', '#B89E82', '#47525E'],
   },
 ];
 

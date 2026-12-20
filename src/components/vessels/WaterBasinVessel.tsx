@@ -4,6 +4,7 @@ import { waterBasinUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface WaterBasinVesselProps {
@@ -407,14 +408,20 @@ export function WaterBasinVessel({
         />
       )}
 
-      {/* Dynamic contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[14%] h-[6.5%] w-[74%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow (cool-blue water shadow + golden caustic spots) + clipped white stone micro-reflection */}
+      <VesselGrounding
+        src={waterBasinUrl}
+        surface="stone"
+        material="water-glass"
+        footprintLeftPct={25}
+        footprintWidthPct={50}
+        reflectionClipHeightPct={9.5}
+        reflectionScaleY={0.36}
+        isMobile={isMobile}
       />
 
-      {/* Inherent water basin WebP */}
-      <VesselBaseImage src={waterBasinUrl} alt="浅水玻璃风铃钵" />
+      {/* Inherent water basin WebP with subtle warm-white stone bounce on lower rim */}
+      <VesselBaseImage src={waterBasinUrl} alt="浅水玻璃风铃钵" stoneBounceOpacity={0.32} />
 
       {/* 8 suspended frosted-glass chime bars with true length-dependent pendulum physics */}
       <div

@@ -3,6 +3,7 @@ import { turntableUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface TurntableVesselProps {
@@ -120,10 +121,16 @@ export function TurntableVessel({
         />
       )}
 
-      {/* Dynamic directional contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[2%] left-[8%] h-[7%] w-[86%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow + clipped smoked acrylic micro-frosted reflection */}
+      <VesselGrounding
+        src={turntableUrl}
+        surface="acrylic"
+        material="wood"
+        footprintLeftPct={19}
+        footprintWidthPct={62}
+        reflectionClipHeightPct={10.2}
+        reflectionScaleY={0.38}
+        isMobile={isMobile}
       />
 
       {/* Inherent turntable cloche WebP with night darkening & glare damper */}

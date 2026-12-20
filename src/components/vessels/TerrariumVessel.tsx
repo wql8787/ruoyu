@@ -4,6 +4,7 @@ import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { SproutSvg } from '../hall/SproutSvg';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface TerrariumVesselProps {
@@ -125,10 +126,16 @@ export function TerrariumVessel({
       data-sprout-stage={sproutStage}
       data-sprout-sleep={effectiveSleepFactor.toFixed(2)}
     >
-      {/* Dynamic directional contact shadow */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[1.5%] left-[12%] h-[6.5%] w-[78%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow + clipped smoked acrylic plinth micro-frosted reflection */}
+      <VesselGrounding
+        src={terrariumUrl}
+        surface="acrylic"
+        material="terrarium-glass"
+        footprintLeftPct={23}
+        footprintWidthPct={54}
+        reflectionClipHeightPct={11.5}
+        reflectionScaleY={0.4}
+        isMobile={isMobile}
       />
 
       {/* Inherent terrarium glass jar WebP */}

@@ -130,6 +130,21 @@
   animation: pilot-breathe 2.6s ease-in-out infinite;
 }
 
+/* Subtle undulating golden caustic shimmer projected by water basin */
+@keyframes caustic-shimmer {
+  0%,
+  100% {
+    filter: blur(2.6px) brightness(0.96);
+  }
+  50% {
+    filter: blur(3.3px) brightness(1.12);
+  }
+}
+
+.water-caustic-shimmer {
+  animation: caustic-shimmer 4.2s ease-in-out infinite;
+}
+
 /* Gentle continuous spin for turntable specular arc */
 @keyframes museum-vinyl-spin {
   from {
@@ -233,7 +248,8 @@
   .mist-drop,
   .stamp-seal-anim,
   .cork-pop-active,
-  .turntable-pilot-breathe {
+  .turntable-pilot-breathe,
+  .water-caustic-shimmer {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

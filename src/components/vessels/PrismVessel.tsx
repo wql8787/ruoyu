@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { prismUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
+import { VesselGrounding } from './VesselGrounding';
 import { VesselMicroTag } from './VesselMicroTag';
 
 interface PrismVesselProps {
@@ -80,10 +81,16 @@ export function PrismVessel({
       data-prism-beam-opacity={effectiveBeamOpacity.toFixed(4)}
       data-direct-sun={directSunStrength.toFixed(4)}
     >
-      {/* Dynamic directional contact shadow under brass foot */}
-      <div
-        className="vessel-contact-shadow absolute -bottom-[2%] left-[34%] h-[6%] w-[36%]"
-        aria-hidden="true"
+      {/* 3-layer physical grounding shadow under brass foot + clipped white stone micro-reflection */}
+      <VesselGrounding
+        src={prismUrl}
+        surface="stone"
+        material="brass"
+        footprintLeftPct={36}
+        footprintWidthPct={28}
+        reflectionClipHeightPct={5.4}
+        reflectionScaleY={0.34}
+        isMobile={isMobile}
       />
 
       {/* Unified prism + anchored dispersion container: stays flat/crisp at rest, tilts smoothly on hover */}
