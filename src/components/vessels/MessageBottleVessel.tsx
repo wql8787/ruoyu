@@ -10,6 +10,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface MessageBottleVesselProps {
   onOpenLetter: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 /**
@@ -20,7 +23,13 @@ interface MessageBottleVesselProps {
  * - Click: woody stamp sound, brief warm seal flash + subtle elastic cork pop bounce,
  *   copies email cleanly (with execCommand fallback) and resets stamp on rapid clicks with zero ghosting.
  */
-export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageBottleVesselProps) {
+export function MessageBottleVessel({
+  onOpenLetter,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: MessageBottleVesselProps) {
   const { light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [stampKey, setStampKey] = useState(0);
@@ -184,8 +193,12 @@ export function MessageBottleVessel({ onOpenLetter, isMobile = false }: MessageB
       {!isMobile && (
         <VesselMicroTag
           label="寄信"
-          visible={hovered || stampKey > 0}
+          visible={Boolean(tagActive ?? hovered) || stampKey > 0}
+          side="right"
           onClick={onOpenLetter}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-message-bottle"
           positionClass="top-[24%] -right-2 translate-x-full"
         />
       )}

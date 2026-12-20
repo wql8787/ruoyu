@@ -8,6 +8,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface TurntableVesselProps {
   onOpenRain: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 /**
@@ -18,7 +21,13 @@ interface TurntableVesselProps {
  *   with a restrained warm reflection. Pausing turns all indicators strictly off.
  * - Window-level pointer safeguards guarantee scrubbing never gets stuck if dragged outside.
  */
-export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesselProps) {
+export function TurntableVessel({
+  onOpenRain,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: TurntableVesselProps) {
   const { isPlaying, togglePlay, currentTime, duration, seekByRatio, currentTrack, light } =
     useMuseum();
   const [hovered, setHovered] = useState(false);
@@ -265,8 +274,12 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
       {!isMobile && (
         <VesselMicroTag
           label="听音"
-          visible={hovered}
+          visible={Boolean(tagActive ?? hovered)}
+          side="right"
           onClick={onOpenRain}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-turntable"
           positionClass="top-[12%] -right-2 translate-x-full"
         />
       )}

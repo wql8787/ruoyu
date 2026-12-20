@@ -9,6 +9,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface TerrariumVesselProps {
   onOpenNotes: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 const MIST_OFFSETS = [
@@ -39,7 +42,13 @@ const NIGHT_DEWDROPS = [
  * - Hovering or tapping to mist gently wakes & unfolds the sprout briefly before relaxing back.
  * - Rapid mist taps reset cleanly without accumulating DOM nodes or timers.
  */
-export function TerrariumVessel({ onOpenNotes, isMobile = false }: TerrariumVesselProps) {
+export function TerrariumVessel({
+  onOpenNotes,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: TerrariumVesselProps) {
   const { sproutStage, waterSprout, light } = useMuseum();
   const [hovered, setHovered] = useState(false);
   const [hoverBendDeg, setHoverBendDeg] = useState(0);
@@ -197,8 +206,12 @@ export function TerrariumVessel({ onOpenNotes, isMobile = false }: TerrariumVess
       {!isMobile && (
         <VesselMicroTag
           label="慢写"
-          visible={hovered || misted}
+          visible={Boolean(tagActive ?? hovered) || misted}
+          side="left"
           onClick={onOpenNotes}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-terrarium"
           positionClass="top-[14%] -left-2 -translate-x-full"
         />
       )}

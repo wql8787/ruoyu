@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { stageBgUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { SunbeamDustCanvas } from './SunbeamDustCanvas';
@@ -9,6 +9,17 @@ import { PrismVessel } from '../vessels/PrismVessel';
 import { TerrariumVessel } from '../vessels/TerrariumVessel';
 import { TurntableVessel } from '../vessels/TurntableVessel';
 import { WaterBasinVessel } from '../vessels/WaterBasinVessel';
+
+type VesselId =
+  | 'cloche'
+  | 'amber-ecg'
+  | 'prism'
+  | 'message-bottle'
+  | 'turntable'
+  | 'water-basin'
+  | 'terrarium';
+
+const HOVER_GRACE_MS = 320;
 
 interface DesktopHallStageProps {
   onNavigate: (hash: string) => void;
@@ -27,6 +38,39 @@ interface DesktopHallStageProps {
 export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
   const { light } = useMuseum();
   const pointerRef = useRef({ x: 0.5, y: 0.5, active: false });
+  const [activeVesselId, setActiveVesselId] = useState<VesselId | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+
+  const clearHideTimer = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  }, []);
+
+  const handleVesselEnter = useCallback(
+    (id: VesselId) => {
+      clearHideTimer();
+      setActiveVesselId(id);
+    },
+    [clearHideTimer]
+  );
+
+  const handleVesselLeave = useCallback(
+    (id: VesselId) => {
+      clearHideTimer();
+      hideTimerRef.current = window.setTimeout(() => {
+        setActiveVesselId((cur) => (cur === id ? null : cur));
+        hideTimerRef.current = null;
+      }, HOVER_GRACE_MS);
+    },
+    [clearHideTimer]
+  );
+
+  useEffect(() => clearHideTimer, [clearHideTimer]);
+
+  const vesselZ = (id: VesselId, baseZ: string) =>
+    activeVesselId === id ? 'z-[35]' : baseZ;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -156,61 +200,111 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
           )}
         </div>
 
-        {/* Layer 2: All 7 Glass Vessels (explicit left/bottom/width — zero translateX(-50%) subpixel blur!) */}
+        {/* Layer 2: All 7 Glass Vessels (explicit left/bottom/width — zero translateX(-50%) subpixel blur!
+            Active hovered vessel dynamically lifts to z-[35] so neighboring hitboxes never steal the cursor) */}
         {/* 1. Cloche — Upper-left walnut square pedestal */}
         <div
-          className="absolute z-[14]"
+          className={`absolute ${vesselZ('cloche', 'z-[14]')}`}
           style={{ left: '24.6%', bottom: '49.6%', width: '14.0%' }}
+          onPointerEnter={() => handleVesselEnter('cloche')}
+          onPointerLeave={() => handleVesselLeave('cloche')}
         >
-          <ClocheVessel onOpenAbout={() => onNavigate('#/about')} />
+          <ClocheVessel
+            onOpenAbout={() => onNavigate('#/about')}
+            tagActive={activeVesselId === 'cloche'}
+            onTagEnter={() => handleVesselEnter('cloche')}
+            onTagLeave={() => handleVesselLeave('cloche')}
+          />
         </div>
 
         {/* 2. Amber ECG Bottle — Upper-right floating stone shelf (left half) */}
         <div
-          className="absolute z-[12]"
+          className={`absolute ${vesselZ('amber-ecg', 'z-[12]')}`}
           style={{ left: '51.5%', bottom: '56.9%', width: '14.2%' }}
+          onPointerEnter={() => handleVesselEnter('amber-ecg')}
+          onPointerLeave={() => handleVesselLeave('amber-ecg')}
         >
-          <AmberEcgVessel onOpenPulse={() => onNavigate('#/pulse')} />
+          <AmberEcgVessel
+            onOpenPulse={() => onNavigate('#/pulse')}
+            tagActive={activeVesselId === 'amber-ecg'}
+            onTagEnter={() => handleVesselEnter('amber-ecg')}
+            onTagLeave={() => handleVesselLeave('amber-ecg')}
+          />
         </div>
 
         {/* 3. Optical Prism Cube — Upper-right floating stone shelf (right half) */}
         <div
-          className="absolute z-[12]"
+          className={`absolute ${vesselZ('prism', 'z-[12]')}`}
           style={{ left: '71.0%', bottom: '57.0%', width: '10.8%' }}
+          onPointerEnter={() => handleVesselEnter('prism')}
+          onPointerLeave={() => handleVesselLeave('prism')}
         >
-          <PrismVessel onOpenGallery={() => onNavigate('#/gallery')} />
+          <PrismVessel
+            onOpenGallery={() => onNavigate('#/gallery')}
+            tagActive={activeVesselId === 'prism'}
+            onTagEnter={() => handleVesselEnter('prism')}
+            onTagLeave={() => handleVesselLeave('prism')}
+          />
         </div>
 
         {/* 6. Message Bottle — Mid-right smoked acrylic bridge shelf */}
         <div
-          className="absolute z-[16]"
+          className={`absolute ${vesselZ('message-bottle', 'z-[16]')}`}
           style={{ left: '64.5%', bottom: '32.8%', width: '7.0%' }}
+          onPointerEnter={() => handleVesselEnter('message-bottle')}
+          onPointerLeave={() => handleVesselLeave('message-bottle')}
         >
-          <MessageBottleVessel onOpenLetter={() => onNavigate('#/letter')} />
+          <MessageBottleVessel
+            onOpenLetter={() => onNavigate('#/letter')}
+            tagActive={activeVesselId === 'message-bottle'}
+            onTagEnter={() => handleVesselEnter('message-bottle')}
+            onTagLeave={() => handleVesselLeave('message-bottle')}
+          />
         </div>
 
         {/* 5. Turntable Glass Cloche — Mid-lower smoked acrylic platform */}
         <div
-          className="absolute z-[18]"
+          className={`absolute ${vesselZ('turntable', 'z-[18]')}`}
           style={{ left: '39.0%', bottom: '22.4%', width: '17.2%' }}
+          onPointerEnter={() => handleVesselEnter('turntable')}
+          onPointerLeave={() => handleVesselLeave('turntable')}
         >
-          <TurntableVessel onOpenRain={() => onNavigate('#/rain')} />
+          <TurntableVessel
+            onOpenRain={() => onNavigate('#/rain')}
+            tagActive={activeVesselId === 'turntable'}
+            onTagEnter={() => handleVesselEnter('turntable')}
+            onTagLeave={() => handleVesselLeave('turntable')}
+          />
         </div>
 
         {/* 4. Water Basin Wind Chimes — Lower-left foreground wide stone plinth */}
         <div
-          className="absolute z-[20]"
+          className={`absolute ${vesselZ('water-basin', 'z-[20]')}`}
           style={{ left: '6.6%', bottom: '7.8%', width: '24.4%' }}
+          onPointerEnter={() => handleVesselEnter('water-basin')}
+          onPointerLeave={() => handleVesselLeave('water-basin')}
         >
-          <WaterBasinVessel onOpenChimes={() => onNavigate('#/chimes')} />
+          <WaterBasinVessel
+            onOpenChimes={() => onNavigate('#/chimes')}
+            tagActive={activeVesselId === 'water-basin'}
+            onTagEnter={() => handleVesselEnter('water-basin')}
+            onTagLeave={() => handleVesselLeave('water-basin')}
+          />
         </div>
 
         {/* 7. Terrarium Sprout Jar — Lower-right foreground smoked acrylic plinth */}
         <div
-          className="absolute z-[20]"
+          className={`absolute ${vesselZ('terrarium', 'z-[20]')}`}
           style={{ left: '77.15%', bottom: '7.6%', width: '16.5%' }}
+          onPointerEnter={() => handleVesselEnter('terrarium')}
+          onPointerLeave={() => handleVesselLeave('terrarium')}
         >
-          <TerrariumVessel onOpenNotes={() => onNavigate('#/notes')} />
+          <TerrariumVessel
+            onOpenNotes={() => onNavigate('#/notes')}
+            tagActive={activeVesselId === 'terrarium'}
+            onTagEnter={() => handleVesselEnter('terrarium')}
+            onTagLeave={() => handleVesselLeave('terrarium')}
+          />
         </div>
       </main>
 

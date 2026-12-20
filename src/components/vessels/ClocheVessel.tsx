@@ -7,6 +7,9 @@ import { VesselMicroTag } from './VesselMicroTag';
 interface ClocheVesselProps {
   onOpenAbout: () => void;
   isMobile?: boolean;
+  tagActive?: boolean;
+  onTagEnter?: () => void;
+  onTagLeave?: () => void;
 }
 
 /**
@@ -17,7 +20,13 @@ interface ClocheVesselProps {
  *   quietly in dark tone while only the dome crown catches a delicate cool lunar rim light.
  * - Window-level pointerup/pointercancel/blur safeguards prevent stuck drag states.
  */
-export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProps) {
+export function ClocheVessel({
+  onOpenAbout,
+  isMobile = false,
+  tagActive,
+  onTagEnter,
+  onTagLeave,
+}: ClocheVesselProps) {
   const uid = useId().replace(/:/g, '');
   const sunGlowId = `clocheSunGlow_${uid}`;
   const rainbowArcId = `clocheRainbowArc_${uid}`;
@@ -26,6 +35,7 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
   const [dragging, setDragging] = useState(false);
   const arcRef = useRef<SVGSVGElement | null>(null);
   const draggedRef = useRef(false);
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
 
   // Map sunProgress (0..1) to angle along semicircle: PI (left) -> 0 (right)
   const angle = Math.PI * (1 - sunProgress);
@@ -64,7 +74,15 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
   useEffect(() => {
     if (!dragging) return;
     const onMove = (e: PointerEvent) => {
-      draggedRef.current = true;
+      if (downPosRef.current) {
+        const dist = Math.hypot(
+          e.clientX - downPosRef.current.x,
+          e.clientY - downPosRef.current.y
+        );
+        if (dist >= 5) draggedRef.current = true;
+      } else {
+        draggedRef.current = true;
+      }
       updateFromPointer(e.clientX, e.clientY);
     };
     const onEnd = () => {
@@ -85,6 +103,7 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
   const handleBeadPointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     draggedRef.current = false;
+    downPosRef.current = { x: e.clientX, y: e.clientY };
     setDragging(true);
     try {
       (e.currentTarget as Element).setPointerCapture(e.pointerId);
@@ -135,9 +154,17 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
       className="group relative w-full select-none"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onClick={() => {
-        if (!draggedRef.current) onOpenAbout();
+      onPointerDown={(e) => {
         draggedRef.current = false;
+        downPosRef.current = { x: e.clientX, y: e.clientY };
+      }}
+      onClick={(e) => {
+        const dist = downPosRef.current
+          ? Math.hypot(e.clientX - downPosRef.current.x, e.clientY - downPosRef.current.y)
+          : 0;
+        if (!draggedRef.current && dist < 5) onOpenAbout();
+        draggedRef.current = false;
+        downPosRef.current = null;
       }}
       role="button"
       tabIndex={0}
@@ -317,8 +344,12 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
       {!isMobile && (
         <VesselMicroTag
           label="若愚"
-          visible={hovered || dragging}
+          visible={Boolean(tagActive ?? hovered) || dragging}
+          side="left"
           onClick={onOpenAbout}
+          onPointerEnter={onTagEnter}
+          onPointerLeave={onTagLeave}
+          testId="micro-tag-cloche"
           positionClass="top-[18%] -left-2 -translate-x-full"
         />
       )}
