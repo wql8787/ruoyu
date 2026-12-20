@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { amberEcgUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
@@ -295,7 +296,7 @@ export function AmberEcgVessel({ onOpenPulse, isMobile = false }: AmberEcgVessel
 
       {/* Inherent amber glass WebP — keeps warm amber glass luminance slightly warmer at night */}
       <VesselBaseImage
-        src="./assets/museum/02_amber_ecg.webp"
+        src={amberEcgUrl}
         alt="琥珀茶瓶脉搏仪"
         damperScale={0.72}
         nightWarmOverlayOpacity={nf * 0.85}

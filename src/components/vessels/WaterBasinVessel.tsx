@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Repeat } from 'lucide-react';
+import { waterBasinUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
@@ -404,7 +405,7 @@ export function WaterBasinVessel({ onOpenChimes, isMobile = false }: WaterBasinV
       />
 
       {/* Inherent water basin WebP */}
-      <VesselBaseImage src="./assets/museum/04_water_basin.webp" alt="浅水玻璃风铃钵" />
+      <VesselBaseImage src={waterBasinUrl} alt="浅水玻璃风铃钵" />
 
       {/* 8 suspended frosted-glass chime bars with true length-dependent pendulum physics */}
       <div

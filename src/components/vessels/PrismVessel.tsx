@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { prismUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
@@ -139,7 +140,7 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
 
         {/* Base crystal prism WebP (z-10) naturally occludes the dispersion origin inside the right glass facet */}
         <VesselBaseImage
-          src="./assets/museum/03_prism.webp"
+          src={prismUrl}
           alt="光学棱镜方砖"
           damperScale={1.08}
           extraFilter={
@@ -159,10 +160,10 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
               mixBlendMode: 'screen',
               background:
                 'radial-gradient(ellipse 36% 40% at 74% 48%, rgba(255, 250, 235, 0.55) 0%, rgba(255, 214, 156, 0.22) 48%, rgba(164, 218, 252, 0.12) 76%, transparent 100%)',
-              maskImage: 'url("./assets/museum/03_prism.webp")',
+              maskImage: `url("${prismUrl}")`,
               maskSize: '100% 100%',
               maskRepeat: 'no-repeat',
-              WebkitMaskImage: 'url("./assets/museum/03_prism.webp")',
+              WebkitMaskImage: `url("${prismUrl}")`,
               WebkitMaskSize: '100% 100%',
               WebkitMaskRepeat: 'no-repeat',
             }}
@@ -180,10 +181,10 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
               mixBlendMode: 'screen',
               background:
                 'linear-gradient(94deg, rgba(255, 180, 82, 0.78) 0%, rgba(244, 148, 52, 0.38) 24%, rgba(230, 124, 38, 0.08) 46%, transparent 64%)',
-              maskImage: 'url("./assets/museum/03_prism.webp")',
+              maskImage: `url("${prismUrl}")`,
               maskSize: '100% 100%',
               maskRepeat: 'no-repeat',
-              WebkitMaskImage: 'url("./assets/museum/03_prism.webp")',
+              WebkitMaskImage: `url("${prismUrl}")`,
               WebkitMaskSize: '100% 100%',
               WebkitMaskRepeat: 'no-repeat',
             }}
@@ -200,10 +201,10 @@ export function PrismVessel({ onOpenGallery, isMobile = false }: PrismVesselProp
               mixBlendMode: 'screen',
               background:
                 'linear-gradient(224deg, rgba(208, 228, 255, 0.56) 0%, rgba(176, 206, 246, 0.18) 18%, transparent 38%)',
-              maskImage: 'url("./assets/museum/03_prism.webp")',
+              maskImage: `url("${prismUrl}")`,
               maskSize: '100% 100%',
               maskRepeat: 'no-repeat',
-              WebkitMaskImage: 'url("./assets/museum/03_prism.webp")',
+              WebkitMaskImage: `url("${prismUrl}")`,
               WebkitMaskSize: '100% 100%',
               WebkitMaskRepeat: 'no-repeat',
             }}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { turntableUrl } from '../../assets/museum';
 import { museumAudio } from '../../audio/museumAudio';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
@@ -117,7 +118,7 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
       />
 
       {/* Inherent turntable cloche WebP with night darkening & glare damper */}
-      <VesselBaseImage src="./assets/museum/05_turntable.webp" alt="微缩唱片玻璃罩" />
+      <VesselBaseImage src={turntableUrl} alt="微缩唱片玻璃罩" />
 
       {/* Restrained silhouette-masked dome ambient sheen on hover (zero rectangular bar) */}
       <div
@@ -130,10 +131,10 @@ export function TurntableVessel({ onOpenRain, isMobile = false }: TurntableVesse
             nf > 0.65
               ? 'radial-gradient(ellipse 68% 50% at 46% 36%, rgba(208, 228, 255, 0.68) 0%, rgba(182, 206, 242, 0.2) 52%, transparent 86%)'
               : 'radial-gradient(ellipse 68% 50% at 46% 36%, rgba(255, 252, 242, 0.72) 0%, rgba(255, 242, 212, 0.2) 52%, transparent 86%)',
-          maskImage: 'url("./assets/museum/05_turntable.webp")',
+          maskImage: `url("${turntableUrl}")`,
           maskSize: '100% 100%',
           maskRepeat: 'no-repeat',
-          WebkitMaskImage: 'url("./assets/museum/05_turntable.webp")',
+          WebkitMaskImage: `url("${turntableUrl}")`,
           WebkitMaskSize: '100% 100%',
           WebkitMaskRepeat: 'no-repeat',
         }}

@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { stageBgUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { SunbeamDustCanvas } from './SunbeamDustCanvas';
 import { AmberEcgVessel } from '../vessels/AmberEcgVessel';
@@ -66,9 +67,11 @@ export function DesktopHallStage({ onNavigate }: DesktopHallStageProps) {
       >
         {/* Layer 0: Seamless full-bleed exhibition hall (3072x1440, core 1920x1080 at 30%/16.6667% inset) */}
         <img
-          src="./assets/museum/stage-bg.webp"
+          src={stageBgUrl}
           alt=""
           aria-hidden="true"
+          width={3072}
+          height={1440}
           draggable={false}
           decoding="sync"
           fetchPriority="high"

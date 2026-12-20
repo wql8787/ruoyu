@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { clocheUrl } from '../../assets/museum';
 import { useMuseum } from '../../context/MuseumContext';
 import { VesselBaseImage } from './VesselBaseImage';
 import { VesselMicroTag } from './VesselMicroTag';
@@ -158,7 +159,7 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
       />
 
       {/* Inherent glass cloche WebP with night darkening & top-left glare damper */}
-      <VesselBaseImage src="./assets/museum/01_cloche.webp" alt="若愚日光钟罩" />
+      <VesselBaseImage src={clocheUrl} alt="若愚日光钟罩" />
 
       {/* Nighttime subtle cool lunar rim-light strictly silhouette-masked to dome crown */}
       {nf > 0.08 && (
@@ -170,10 +171,10 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
             mixBlendMode: 'screen',
             background:
               'radial-gradient(ellipse 56% 24% at 50% 18%, rgba(206, 226, 255, 0.56) 0%, rgba(176, 208, 255, 0.16) 58%, transparent 88%)',
-            maskImage: 'url("./assets/museum/01_cloche.webp")',
+            maskImage: `url("${clocheUrl}")`,
             maskSize: '100% 100%',
             maskRepeat: 'no-repeat',
-            WebkitMaskImage: 'url("./assets/museum/01_cloche.webp")',
+            WebkitMaskImage: `url("${clocheUrl}")`,
             WebkitMaskSize: '100% 100%',
             WebkitMaskRepeat: 'no-repeat',
           }}
@@ -191,10 +192,10 @@ export function ClocheVessel({ onOpenAbout, isMobile = false }: ClocheVesselProp
             nf > 0.65
               ? 'radial-gradient(ellipse 64% 56% at 44% 38%, rgba(208, 228, 255, 0.72) 0%, rgba(186, 212, 248, 0.22) 52%, transparent 86%)'
               : 'radial-gradient(ellipse 64% 56% at 44% 38%, rgba(255, 252, 242, 0.76) 0%, rgba(255, 244, 218, 0.22) 52%, transparent 86%)',
-          maskImage: 'url("./assets/museum/01_cloche.webp")',
+          maskImage: `url("${clocheUrl}")`,
           maskSize: '100% 100%',
           maskRepeat: 'no-repeat',
-          WebkitMaskImage: 'url("./assets/museum/01_cloche.webp")',
+          WebkitMaskImage: `url("${clocheUrl}")`,
           WebkitMaskSize: '100% 100%',
           WebkitMaskRepeat: 'no-repeat',
         }}
