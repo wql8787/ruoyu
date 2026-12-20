@@ -17,14 +17,3 @@ export {
   messageBottleUrl,
   terrariumUrl,
 };
-
-export const MUSEUM_ASSETS = {
-  stageBg: stageBgUrl,
-  cloche: clocheUrl,
-  amberEcg: amberEcgUrl,
-  prism: prismUrl,
-  waterBasin: waterBasinUrl,
-  turntable: turntableUrl,
-  messageBottle: messageBottleUrl,
-  terrarium: terrariumUrl,
-} as const;
