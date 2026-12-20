@@ -131,10 +131,11 @@ export function TerrariumVessel({
         src={terrariumUrl}
         surface="acrylic"
         material="terrarium-glass"
-        footprintLeftPct={23}
-        footprintWidthPct={54}
-        reflectionClipHeightPct={11.5}
-        reflectionScaleY={0.4}
+        contactLeftPct={10.5}
+        contactWidthPct={79.0}
+        arcRisePct={4.6}
+        frontShelfClearPct={2.25}
+        reflectionScaleY={0.38}
         isMobile={isMobile}
       />
 

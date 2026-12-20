@@ -98,18 +98,18 @@ export default function NotesRoom({ onBack }: NotesRoomProps) {
 
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-gradient-to-b from-[#e8e5dc] via-[#efece3] to-[#e4e1d7] text-[#282c25]">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 pt-5 pb-5 pr-16 sm:px-8">
-        <div className="flex items-center gap-4">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 pt-5 pb-5 pr-14 sm:px-8 sm:pr-16">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={onBack}
             data-testid="room-back-btn"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#282c25]/15 bg-white/70 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#2c3129] backdrop-blur-md transition-colors hover:border-[#282c25]/32 hover:bg-white"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#282c25]/15 bg-white/70 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#2c3129] backdrop-blur-md transition-colors hover:border-[#282c25]/32 hover:bg-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] tracking-[0.26em] text-[#757a6f] uppercase">
               Exhibit 07 · Growth Notes
             </p>

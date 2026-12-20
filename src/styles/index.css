@@ -75,24 +75,6 @@
   border-color: rgba(255, 255, 255, 0.38);
 }
 
-/* Physically driven elliptical contact shadow under vessels:
-   shifts & elongates with -cos(sunAngle), softens to centered ambient AO at night */
-.vessel-contact-shadow {
-  pointer-events: none;
-  border-radius: 9999px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(22, 24, 19, 0.52) 0%,
-    rgba(22, 24, 19, 0.24) 52%,
-    rgba(22, 24, 19, 0) 78%
-  );
-  filter: blur(5.5px);
-  transform-origin: center center;
-  transform: translateX(var(--shadow-offset-x, 8px)) scaleX(var(--shadow-scale-x, 1.08));
-  opacity: var(--shadow-opacity, 0.5);
-  transition: transform 0.28s ease-out, opacity 0.35s ease-out;
-}
-
 /* Subtle elastic cork pop when stamping the message bottle */
 @keyframes cork-pop {
   0% {

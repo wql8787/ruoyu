@@ -394,22 +394,22 @@ export default function RainRoom({ onBack }: RainRoomProps) {
       <header
         onPointerDown={(e) => e.stopPropagation()}
         onPointerMove={(e) => e.stopPropagation()}
-        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-5 pb-4 pr-16 sm:px-8"
+        className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-5 pb-4 pr-14 sm:px-8 sm:pr-16"
       >
         <div
           data-testid="rain-header-capsule"
-          className="flex items-center gap-4 rounded-2xl border border-white/24 bg-[#121a22]/74 px-3.5 py-2.5 pr-5 shadow-[0_10px_28px_rgba(8,12,18,0.38)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:py-2.5 sm:pr-6"
+          className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/24 bg-[#121a22]/74 px-3.5 py-2.5 pr-4 shadow-[0_10px_28px_rgba(8,12,18,0.38)] backdrop-blur-xl sm:gap-4 sm:rounded-full sm:px-4 sm:py-2.5 sm:pr-6"
         >
           <button
             type="button"
             onClick={onBack}
             data-testid="room-back-btn"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs tracking-[0.12em] text-[#f5f1e8] transition-colors hover:border-white/40 hover:bg-white/18"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>返回展厅</span>
           </button>
-          <div className="flex flex-col justify-center gap-0.5 py-0.5">
+          <div className="flex min-w-0 flex-col justify-center gap-0.5 py-0.5">
             <p className="text-[10px] leading-none tracking-[0.22em] text-white/68 uppercase">
               Exhibit 05 · Rainy Window
             </p>

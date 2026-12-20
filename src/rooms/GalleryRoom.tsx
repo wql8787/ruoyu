@@ -161,18 +161,18 @@ export default function GalleryRoom({ onBack }: GalleryRoomProps) {
       />
 
       <div className="relative z-10">
-        <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-5 pr-16 sm:px-8">
-          <div className="flex items-center gap-4">
+        <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-5 pb-5 pr-14 sm:px-8 sm:pr-16">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onBack}
               data-testid="room-back-btn"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#f2ede3] backdrop-blur-md transition-colors hover:border-white/36 hover:bg-white/14"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/18 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.14em] text-[#f2ede3] backdrop-blur-md transition-colors hover:border-white/36 hover:bg-white/14"
             >
-              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
               <span>返回展厅</span>
             </button>
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] tracking-[0.26em] text-white/55 uppercase">
                 Exhibit 03 · Prism Gallery
               </p>

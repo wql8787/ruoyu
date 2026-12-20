@@ -185,9 +185,10 @@ export function ClocheVessel({
         src={clocheUrl}
         surface="walnut"
         material="wood"
-        footprintLeftPct={11.5}
-        footprintWidthPct={77}
-        reflectionClipHeightPct={5.2}
+        contactLeftPct={1.2}
+        contactWidthPct={97.6}
+        arcRisePct={3.4}
+        frontShelfClearPct={0.85}
         reflectionScaleY={0.34}
         isMobile={isMobile}
       />

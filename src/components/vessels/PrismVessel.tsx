@@ -36,7 +36,7 @@ export function PrismVessel({
   const { prism, directSunStrength, nightFactor } = light;
   const hasDirectSun = directSunStrength > 0.05 && prism.beamOpacity > 0.005;
   const effectiveBeamOpacity = hasDirectSun
-    ? Math.min(0.84, prism.beamOpacity * (hovered ? 1.18 : 0.96))
+    ? Math.min(0.95, prism.beamOpacity * (hovered ? 1.16 : 1.0))
     : 0;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -86,10 +86,11 @@ export function PrismVessel({
         src={prismUrl}
         surface="stone"
         material="brass"
-        footprintLeftPct={36}
-        footprintWidthPct={28}
-        reflectionClipHeightPct={5.4}
-        reflectionScaleY={0.34}
+        contactLeftPct={37.2}
+        contactWidthPct={25.4}
+        arcRisePct={0.9}
+        frontShelfClearPct={1.55}
+        reflectionScaleY={0.36}
         isMobile={isMobile}
       />
 
@@ -109,14 +110,15 @@ export function PrismVessel({
           <div
             aria-hidden="true"
             data-testid="prism-rainbow-beam"
-            className="pointer-events-none absolute top-[26%] left-[52%] z-0 transition-all duration-300 ease-out"
+            className="pointer-events-none absolute top-[24%] left-[50%] z-0 transition-all duration-300 ease-out"
             style={{
               width: `${beamWidthPct}%`,
               height: `${beamHeightPct}%`,
               transformOrigin: '8% 42%',
               transform: `rotate(${beamRotateDeg.toFixed(2)}deg)`,
               opacity: effectiveBeamOpacity,
-              filter: `blur(16px) hue-rotate(${prism.hueShiftDeg.toFixed(1)}deg)`,
+              mixBlendMode: 'screen',
+              filter: `blur(11.5px) hue-rotate(${prism.hueShiftDeg.toFixed(1)}deg)`,
             }}
           >
             {/* Inner warm-white optical exit bloom welded inside the right crystal facet */}
@@ -124,7 +126,7 @@ export function PrismVessel({
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 28% 32% at 16% 44%, rgba(255, 252, 240, 0.62) 0%, rgba(255, 240, 204, 0.24) 55%, transparent 92%)',
+                  'radial-gradient(ellipse 30% 34% at 16% 45%, rgba(255, 252, 240, 0.76) 0%, rgba(255, 240, 204, 0.34) 55%, transparent 92%)',
               }}
             />
             {/* Upper warm coral-apricot spectral diffusion wash */}
@@ -132,7 +134,7 @@ export function PrismVessel({
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 56% 22% at 44% 33%, rgba(255, 164, 138, 0.44) 0%, rgba(255, 202, 134, 0.22) 52%, transparent 88%)',
+                  'radial-gradient(ellipse 60% 25% at 46% 32%, rgba(255, 166, 134, 0.64) 0%, rgba(255, 206, 132, 0.34) 54%, transparent 90%)',
               }}
             />
             {/* Mid sunlit champagne-mint spectral diffusion wash */}
@@ -140,15 +142,15 @@ export function PrismVessel({
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 62% 24% at 48% 47%, rgba(248, 232, 148, 0.38) 0%, rgba(158, 230, 192, 0.34) 54%, transparent 88%)',
+                  'radial-gradient(ellipse 64% 26% at 50% 47%, rgba(250, 236, 152, 0.58) 0%, rgba(154, 234, 194, 0.50) 56%, transparent 90%)',
               }}
             />
-            {/* Lower tranquil sky-periwinkle spectral diffusion wash */}
+            {/* Lower tranquil sky-lavender spectral diffusion wash */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 58% 24% at 46% 61%, rgba(144, 206, 252, 0.42) 0%, rgba(188, 162, 246, 0.26) 54%, transparent 88%)',
+                  'radial-gradient(ellipse 60% 26% at 48% 62%, rgba(142, 208, 255, 0.62) 0%, rgba(190, 164, 250, 0.42) 56%, transparent 90%)',
               }}
             />
           </div>

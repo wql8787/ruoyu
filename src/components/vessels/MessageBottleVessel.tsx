@@ -125,9 +125,10 @@ export function MessageBottleVessel({
         src={messageBottleUrl}
         surface="acrylic"
         material="clear-glass"
-        footprintLeftPct={12}
-        footprintWidthPct={76}
-        reflectionClipHeightPct={8.4}
+        contactLeftPct={3.0}
+        contactWidthPct={94.0}
+        arcRisePct={2.8}
+        frontShelfClearPct={2.35}
         reflectionScaleY={0.38}
         isMobile={isMobile}
       />

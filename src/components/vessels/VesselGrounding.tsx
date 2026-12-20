@@ -14,102 +14,103 @@ interface VesselGroundingProps {
   src: string;
   surface: GroundingSurface;
   material: GroundingMaterial;
-  /** Exact left% of the vessel's bottom contact footprint (measured from alpha bounds) */
-  footprintLeftPct: number;
-  /** Exact width% of the vessel's bottom contact footprint */
-  footprintWidthPct: number;
-  /** Vertical offset from bottom of vessel wrapper to exact contact tangent (usually 0..1%) */
-  contactBottomPct?: number;
-  /** Maximum reflection clip height in % of vessel height (strictly bounded inside shelf top!) */
-  reflectionClipHeightPct: number;
+  /** Left % of the curved base contact ellipse */
+  contactLeftPct: number;
+  /** Width % of the curved base contact ellipse */
+  contactWidthPct: number;
+  /** Perspective vertical rise (% of vessel height) from y=100% tangent to left/right base arc */
+  arcRisePct: number;
+  /** Exact max % of vessel height below y=100% before reaching the countertop front bevel */
+  frontShelfClearPct: number;
   /** Vertical compression for flipped reflection (0.32..0.42) */
   reflectionScaleY?: number;
   isMobile?: boolean;
 }
 
 /**
- * Physically coupled 3-Layer Grounding Shadow + Clipped Countertop Micro-Frosted Reflection.
+ * Perspective-Matched 3-Layer Grounding Shadow + Zero-Gap Clipped Countertop Reflection.
  *
- * Layers (all strictly below VesselBaseImage):
- *   1. Clipped Micro-Frosted Countertop Reflection (scaleY(-0.32..-0.42), linear fade mask,
- *      surface-calibrated blur & opacity, strictly clipped inside shelf top surface)
- *   2. Wide Soft Ambient Base Shadow (volume grounding, smooth night transition)
- *   3. Material-Specific Directional Cast Shadow (follows sunAngle & directSunStrength:
- *      warm-grey for wood/brass, amber-transmitted core for 02_amber_ecg, cool-blue water +
- *      animated golden caustic spots for 04_water_basin, delicate glass rim shadow for bottle/jar)
- *   4. Razor-Tight Contact AO Line (3.5-5px tall, 1.5-2.2px blur, 0.54-0.66 daytime density)
+ * All layers sit strictly at z-[2] behind VesselBaseImage (z-10) so the vessel's own
+ * opaque bottom alpha contour naturally occludes the upward overlap, producing a
+ * razor-tight 0px contact weld across the entire curved 3D base arc.
  */
 export function VesselGrounding({
   src,
   surface,
   material,
-  footprintLeftPct,
-  footprintWidthPct,
-  contactBottomPct = 0.2,
-  reflectionClipHeightPct,
+  contactLeftPct,
+  contactWidthPct,
+  arcRisePct,
+  frontShelfClearPct,
   reflectionScaleY = 0.36,
   isMobile = false,
 }: VesselGroundingProps) {
   const { light } = useMuseum();
   const { directSunStrength: ds, nightFactor: nf, duskFactor: df, sunAngle } = light;
 
-  // Directional geometry from upper-left museum window -> right-down cast
-  const dirCos = Math.cos(sunAngle); // ~0.98 low sun, ~0.50 high sun
-  const castShiftX = (isMobile ? 4 : 8) + dirCos * (isMobile ? 8 : 22) + df * (isMobile ? 2 : 6);
-  const castShiftY = isMobile ? 1.5 : 3.2 + (1 - dirCos) * 2.2;
-  const castScaleX = 1.06 + dirCos * 0.42 + df * 0.14;
+  // Directional solar geometry from upper-left museum window -> right-down cast
+  const dirCos = Math.cos(sunAngle);
+  const castShiftX = (isMobile ? 3 : 6) + dirCos * (isMobile ? 7 : 18) + df * (isMobile ? 2 : 5);
+  const castShiftY = isMobile ? 1.0 : 2.2 + (1 - dirCos) * 1.6;
+  const castScaleX = 1.05 + dirCos * 0.36 + df * 0.12;
   const castOpacity = Math.max(0, ds * (1 - nf * 0.92));
 
-  // Contact AO density: 0.56..0.66 in daytime, softens gracefully to 0.36 at night
+  // Layer 1 Contact AO density: 0.68..0.76 daytime, softens gracefully to ~0.44 at night
   const aoOpacity =
-    (surface === 'acrylic' ? 0.64 : 0.58) * (1 - nf * 0.38) + (1 - nf) * ds * 0.04;
-
-  // Wide ambient shadow opacity
-  const ambientOpacity = (surface === 'acrylic' ? 0.38 : 0.34) * (1 - nf * 0.22);
+    (surface === 'acrylic' ? 0.72 : 0.68) * (1 - nf * 0.36) + (1 - nf) * ds * 0.04;
 
   // Surface-calibrated countertop micro-frosted reflection
   const isAcrylic = surface === 'acrylic';
-  const refOpacity = isMobile
-    ? (isAcrylic ? 0.17 : 0.12) * (1 - nf * 0.42)
-    : (isAcrylic ? 0.27 : surface === 'stone' ? 0.14 : 0.12) * (1 - nf * 0.42);
-  const refBlurPx = isMobile ? 2.6 : isAcrylic ? 2.6 : 3.5;
+  const effectiveClearPct = isMobile ? Math.min(3.5, frontShelfClearPct) : frontShelfClearPct;
+  const clipTotalPct = arcRisePct + effectiveClearPct;
+  const pivotBottomPct = ((effectiveClearPct + arcRisePct * 0.45) / clipTotalPct) * 100;
 
-  // Material-specific directional cast shadow gradient
+  const refOpacity = isMobile
+    ? (isAcrylic ? 0.16 : 0.11) * (1 - nf * 0.42)
+    : (isAcrylic ? 0.28 : surface === 'stone' ? 0.14 : 0.13) * (1 - nf * (isAcrylic ? 0.42 : 0.45));
+  const refBlurPx = isMobile ? 2.2 : isAcrylic ? 2.2 : surface === 'stone' ? 3.2 : 3.0;
+
+  // Layer 3 ambient base shadow (extra-clean on bright white stone under water basin)
+  const isWater = material === 'water-glass';
+  const ambientOpacity = isWater
+    ? 0.55 * (1 - nf * 0.25)
+    : (surface === 'acrylic' ? 0.36 : 0.30) * (1 - nf * 0.22);
+  const ambientBg = isWater
+    ? 'radial-gradient(ellipse at center, rgba(48, 54, 46, 0.22) 0%, rgba(48, 54, 46, 0.08) 48%, transparent 78%)'
+    : 'radial-gradient(ellipse at center, rgba(16, 18, 14, 0.42) 0%, rgba(18, 20, 15, 0.18) 56%, transparent 86%)';
+  const ambientBlur = isWater ? 'blur(7px)' : 'blur(8px)';
+
+  // Layer 2 material-specific directional cast shadow
   const getCastShadowStyle = () => {
     if (material === 'amber-glass') {
-      // Dark outer shadow rim with warm golden-amber optical transmission in center
       return {
         background:
-          'radial-gradient(ellipse 68% 54% at 48% 50%, rgba(244, 168, 56, 0.52) 0%, rgba(226, 134, 38, 0.28) 34%, rgba(44, 34, 22, 0.40) 64%, rgba(28, 24, 18, 0.14) 84%, transparent 100%)',
-        filter: 'blur(5.5px)',
+          'radial-gradient(ellipse 68% 54% at 48% 50%, rgba(246, 170, 54, 0.58) 0%, rgba(228, 138, 38, 0.30) 36%, rgba(46, 34, 20, 0.36) 66%, rgba(28, 24, 18, 0.12) 86%, transparent 100%)',
+        filter: 'blur(4.8px)',
       };
     }
     if (material === 'water-glass') {
-      // Soft cool-blue translucent water shadow on bright white stone plinth
       return {
         background:
-          'radial-gradient(ellipse 72% 56% at 50% 50%, rgba(92, 152, 178, 0.34) 0%, rgba(56, 98, 118, 0.28) 46%, rgba(28, 38, 42, 0.26) 72%, transparent 96%)',
-        filter: 'blur(6.5px)',
-      };
-    }
-    if (material === 'clear-glass' || material === 'terrarium-glass') {
-      // Delicate glass base rim shadow with faint refracted light core
-      return {
-        background:
-          'radial-gradient(ellipse 70% 56% at 50% 50%, rgba(46, 52, 44, 0.24) 0%, rgba(20, 24, 19, 0.42) 56%, rgba(20, 24, 19, 0.14) 80%, transparent 100%)',
+          'radial-gradient(ellipse 72% 58% at 52% 52%, rgba(126, 192, 210, 0.28) 0%, rgba(96, 158, 178, 0.20) 52%, rgba(64, 96, 106, 0.10) 78%, transparent 96%)',
         filter: 'blur(5px)',
       };
     }
-    // Wood / brass opaque cast shadow (warm grey)
+    if (material === 'clear-glass' || material === 'terrarium-glass') {
+      return {
+        background:
+          'radial-gradient(ellipse 70% 56% at 50% 50%, rgba(210, 220, 208, 0.14) 0%, rgba(20, 24, 19, 0.36) 54%, rgba(20, 24, 19, 0.12) 82%, transparent 100%)',
+        filter: 'blur(4.5px)',
+      };
+    }
     return {
       background:
-        'radial-gradient(ellipse 72% 58% at 50% 50%, rgba(24, 25, 20, 0.48) 0%, rgba(28, 29, 23, 0.28) 54%, rgba(28, 29, 23, 0.08) 80%, transparent 100%)',
-      filter: 'blur(5.5px)',
+        'radial-gradient(ellipse 72% 58% at 50% 50%, rgba(22, 24, 19, 0.44) 0%, rgba(26, 28, 22, 0.22) 54%, rgba(26, 28, 22, 0.06) 82%, transparent 100%)',
+      filter: 'blur(4.8px)',
     };
   };
 
   const castStyle = getCastShadowStyle();
-  const clipHeight = isMobile ? Math.min(8, reflectionClipHeightPct) : reflectionClipHeightPct;
 
   return (
     <div
@@ -118,62 +119,66 @@ export function VesselGrounding({
       data-grounding-surface={surface}
       data-grounding-material={material}
     >
-      {/* 1. Clipped Micro-Frosted Countertop Reflection (strictly inside shelf top surface) */}
+      {/* 1. Zero-Gap Clipped Micro-Frosted Countertop Reflection */}
       <div
         data-testid="vessel-reflection"
         className="pointer-events-none absolute left-0 w-full overflow-hidden"
         style={{
-          top: `${(100 - contactBottomPct - 0.6).toFixed(2)}%`,
-          height: `${clipHeight.toFixed(2)}%`,
-          maxHeight: isMobile ? '11px' : undefined,
+          top: `${(100 - arcRisePct).toFixed(2)}%`,
+          height: `${clipTotalPct.toFixed(2)}%`,
+          maxHeight: isMobile ? '10px' : undefined,
           maskImage:
-            'linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.48) 42%, rgba(0, 0, 0, 0.12) 76%, rgba(0, 0, 0, 0) 100%)',
+            'linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.68) 38%, rgba(0, 0, 0, 0.22) 74%, rgba(0, 0, 0, 0) 100%)',
           WebkitMaskImage:
-            'linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.48) 42%, rgba(0, 0, 0, 0.12) 76%, rgba(0, 0, 0, 0) 100%)',
+            'linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.68) 38%, rgba(0, 0, 0, 0.22) 74%, rgba(0, 0, 0, 0) 100%)',
         }}
       >
-        <img
-          src={src}
-          alt=""
-          draggable={false}
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-full left-0 block h-auto w-full select-none"
-          style={{
-            transformOrigin: 'center bottom',
-            transform: `scaleY(${(-reflectionScaleY).toFixed(3)})`,
-            opacity: refOpacity,
-            filter: `blur(${refBlurPx}px) saturate(${isAcrylic ? '0.92' : '0.82'}) brightness(${nf > 0.5 ? '0.62' : '0.94'})`,
-          }}
-        />
+        <div
+          className="pointer-events-none absolute left-0 w-full"
+          style={{ bottom: `${pivotBottomPct.toFixed(2)}%` }}
+        >
+          <img
+            src={src}
+            alt=""
+            draggable={false}
+            aria-hidden="true"
+            className="pointer-events-none block h-auto w-full select-none"
+            style={{
+              transformOrigin: 'center bottom',
+              transform: `scaleY(${(-reflectionScaleY).toFixed(3)})`,
+              opacity: refOpacity,
+              filter: `blur(${refBlurPx}px) saturate(${isAcrylic ? '0.92' : '0.82'}) brightness(${nf > 0.5 ? '0.62' : '0.95'})`,
+            }}
+          />
+        </div>
       </div>
 
       {/* 2. Layer 3 Shadow: Wide Soft Ambient Base Shadow */}
       <div
         data-testid="shadow-ambient"
-        className="pointer-events-none absolute rounded-full transition-opacity duration-300"
+        className="pointer-events-none absolute rounded-[50%] transition-opacity duration-300"
         style={{
-          left: `${(footprintLeftPct - 6).toFixed(2)}%`,
-          width: `${(footprintWidthPct + 12).toFixed(2)}%`,
-          bottom: `${(contactBottomPct - 2.2).toFixed(2)}%`,
-          height: isMobile ? '9px' : '13px',
-          background:
-            'radial-gradient(ellipse at center, rgba(16, 18, 14, 0.48) 0%, rgba(18, 20, 15, 0.22) 52%, transparent 82%)',
-          filter: 'blur(9px)',
+          left: `${(contactLeftPct - 5).toFixed(2)}%`,
+          width: `${(contactWidthPct + 10).toFixed(2)}%`,
+          bottom: '-1.8%',
+          height: `calc(${(arcRisePct * 1.4).toFixed(2)}% + ${isMobile ? 6 : 9}px)`,
+          background: ambientBg,
+          filter: ambientBlur,
           opacity: ambientOpacity,
         }}
       />
 
-      {/* 3. Layer 2 Shadow: Material-Specific Directional Cast Shadow (sunAngle-coupled) */}
+      {/* 3. Layer 2 Shadow: Material-Specific Directional Cast Shadow */}
       {castOpacity > 0.02 && (
         <div
           data-testid="shadow-directional"
-          className="pointer-events-none absolute rounded-full transition-transform duration-300 ease-out"
+          className="pointer-events-none absolute rounded-[50%] transition-transform duration-300 ease-out"
           style={{
-            left: `${footprintLeftPct.toFixed(2)}%`,
-            width: `${footprintWidthPct.toFixed(2)}%`,
-            bottom: `${(contactBottomPct - 1.4).toFixed(2)}%`,
-            height: isMobile ? '7px' : '11px',
-            transformOrigin: 'left center',
+            left: `${contactLeftPct.toFixed(2)}%`,
+            width: `${contactWidthPct.toFixed(2)}%`,
+            bottom: '-1.0%',
+            height: `calc(${(arcRisePct * 1.5).toFixed(2)}% + ${isMobile ? 5 : 8}px)`,
+            transformOrigin: '25% 50%',
             transform: `translate(${castShiftX.toFixed(1)}px, ${castShiftY.toFixed(1)}px) scaleX(${castScaleX.toFixed(3)})`,
             opacity: castOpacity,
             ...castStyle,
@@ -181,38 +186,37 @@ export function VesselGrounding({
         />
       )}
 
-      {/* 3b. Dynamic Golden Caustic Bright Spots for 04_water_basin on white stone plinth */}
-      {material === 'water-glass' && light.causticStrength > 0.02 && (
+      {/* 3b. Crisp Focused Golden Caustic Arcs for 04_water_basin on white stone plinth */}
+      {isWater && light.causticStrength > 0.02 && (
         <div
           data-testid="water-caustic-spots"
           className="water-caustic-shimmer pointer-events-none absolute rounded-full"
           style={{
-            left: `${(footprintLeftPct + 6).toFixed(2)}%`,
-            width: `${(footprintWidthPct * 0.92).toFixed(2)}%`,
-            bottom: `${(contactBottomPct - 2.4).toFixed(2)}%`,
-            height: isMobile ? '9px' : '14px',
-            transform: `translate(${(castShiftX * 0.95).toFixed(1)}px, ${(castShiftY + 1.5).toFixed(1)}px) scaleX(${(castScaleX * 0.92).toFixed(3)})`,
-            opacity: light.causticStrength * 0.95,
-            mixBlendMode: 'screen',
+            left: `${(contactLeftPct + 8).toFixed(2)}%`,
+            width: `${(contactWidthPct * 0.88).toFixed(2)}%`,
+            bottom: '-1.6%',
+            height: isMobile ? '8px' : '13px',
+            transform: `translate(${(castShiftX * 0.92).toFixed(1)}px, ${(castShiftY + 1.0).toFixed(1)}px) scaleX(${(castScaleX * 0.92).toFixed(3)})`,
+            opacity: light.causticStrength * 0.92,
             background:
-              'radial-gradient(ellipse 24% 48% at 32% 48%, rgba(255, 240, 178, 0.92) 0%, rgba(255, 214, 118, 0.36) 55%, transparent 100%), radial-gradient(ellipse 30% 44% at 62% 54%, rgba(255, 232, 152, 0.86) 0%, rgba(255, 204, 108, 0.32) 58%, transparent 100%), radial-gradient(ellipse 18% 36% at 80% 42%, rgba(255, 245, 198, 0.72) 0%, transparent 100%)',
-            filter: 'blur(2.8px)',
+              'radial-gradient(ellipse 22% 52% at 28% 52%, rgba(255, 248, 214, 0.82) 0%, rgba(248, 192, 72, 0.52) 48%, transparent 100%), radial-gradient(ellipse 28% 48% at 58% 54%, rgba(255, 248, 214, 0.78) 0%, rgba(248, 192, 72, 0.46) 52%, transparent 100%), radial-gradient(ellipse 18% 40% at 82% 46%, rgba(255, 246, 206, 0.68) 0%, rgba(246, 188, 68, 0.34) 55%, transparent 100%)',
+            filter: 'blur(2.2px)',
           }}
         />
       )}
 
-      {/* 4. Layer 1 Shadow: Razor-Tight Contact AO Occlusion Line (eliminates floating gap) */}
+      {/* 4. Layer 1 Shadow: Contour-Hugging Elliptical Contact AO */}
       <div
         data-testid="shadow-contact-ao"
-        className="pointer-events-none absolute rounded-full transition-opacity duration-300"
+        className="pointer-events-none absolute rounded-[50%] transition-opacity duration-300"
         style={{
-          left: `${(footprintLeftPct + 1).toFixed(2)}%`,
-          width: `${(footprintWidthPct - 2).toFixed(2)}%`,
-          bottom: `${(contactBottomPct - 0.35).toFixed(2)}%`,
-          height: isMobile ? '3.5px' : '4.5px',
+          left: `${(contactLeftPct + 0.4).toFixed(2)}%`,
+          width: `${(contactWidthPct - 0.8).toFixed(2)}%`,
+          bottom: isMobile ? '-1.5px' : '-2.2px',
+          height: `calc(${(arcRisePct * 1.9).toFixed(2)}% + ${isMobile ? '2.5px' : '3.5px'})`,
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(10, 12, 9, 0.86) 14%, rgba(8, 10, 8, 0.96) 50%, rgba(10, 12, 9, 0.86) 86%, transparent 100%)',
-          filter: 'blur(1.8px)',
+            'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(8, 10, 8, 0.96) 72%, rgba(10, 12, 9, 0.78) 89%, rgba(10, 12, 9, 0) 100%)',
+          filter: 'blur(1.15px)',
           opacity: aoOpacity,
         }}
       />

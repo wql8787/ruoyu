@@ -126,9 +126,10 @@ export function TurntableVessel({
         src={turntableUrl}
         surface="acrylic"
         material="wood"
-        footprintLeftPct={19}
-        footprintWidthPct={62}
-        reflectionClipHeightPct={10.2}
+        contactLeftPct={1.0}
+        contactWidthPct={98.0}
+        arcRisePct={5.6}
+        frontShelfClearPct={2.05}
         reflectionScaleY={0.38}
         isMobile={isMobile}
       />

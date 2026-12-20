@@ -303,9 +303,10 @@ export function AmberEcgVessel({
         src={amberEcgUrl}
         surface="stone"
         material="amber-glass"
-        footprintLeftPct={31}
-        footprintWidthPct={38}
-        reflectionClipHeightPct={5.8}
+        contactLeftPct={30.5}
+        contactWidthPct={39.0}
+        arcRisePct={2.4}
+        frontShelfClearPct={1.25}
         reflectionScaleY={0.35}
         isMobile={isMobile}
       />
