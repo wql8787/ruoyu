@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpRight,
   CloudRain,
   Disc3,
+  Download,
   Pause,
   Play,
   SkipBack,
@@ -12,6 +14,7 @@ import {
 import { lightOverWaterUrl } from '../assets/gallery';
 import { museumAudio } from '../audio/museumAudio';
 import { useMuseum } from '../context/MuseumContext';
+import { LOCAL_RAIN_WORK } from '../data/museum';
 
 interface RainRoomProps {
   onBack: () => void;
@@ -423,8 +426,8 @@ export default function RainRoom({ onBack }: RainRoomProps) {
         </span>
       </header>
 
-      {/* Main Vinyl Player & 7-Track Playlist Card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-4 sm:px-8">
+      {/* Main Vinyl Player & 7-Track Playlist Card + Featured Work Card */}
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-4 px-4 py-4 sm:px-8">
         <div
           onPointerDown={(e) => e.stopPropagation()}
           onPointerMove={(e) => e.stopPropagation()}
@@ -532,6 +535,83 @@ export default function RainRoom({ onBack }: RainRoomProps) {
             </ul>
           </div>
         </div>
+
+        {/* Restrained Featured Work Card — Local Drizzle Beneath the Canopy */}
+        <section
+          aria-label={`馆藏作品 · ${LOCAL_RAIN_WORK.title}`}
+          data-testid="rain-work-card"
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => e.stopPropagation()}
+          className="w-full max-w-3xl rounded-2xl border border-white/22 bg-[#121a22]/72 p-4 shadow-[0_22px_64px_rgba(8,12,18,0.48)] backdrop-blur-xl sm:p-5"
+        >
+          <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12 sm:gap-5">
+            <a
+              href={LOCAL_RAIN_WORK.playUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`在线游玩《${LOCAL_RAIN_WORK.title}》`}
+              className="group block aspect-video overflow-hidden rounded-xl border border-white/15 bg-black/20 sm:col-span-5"
+            >
+              <img
+                src={LOCAL_RAIN_WORK.coverUrl}
+                alt={`${LOCAL_RAIN_WORK.title} 封面`}
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </a>
+
+            <div className="flex min-w-0 flex-col justify-between gap-3 sm:col-span-7">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] text-[#e7d6b4]">
+                  <img
+                    src={LOCAL_RAIN_WORK.iconUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-4 w-4 rounded-[4px] object-cover"
+                  />
+                  VISUAL NOVEL · {LOCAL_RAIN_WORK.version}
+                </span>
+
+                <h2 className="font-museum-serif mt-2.5 text-lg leading-snug tracking-[0.1em] text-[#faf5ea]">
+                  {LOCAL_RAIN_WORK.title}
+                </h2>
+                <p className="mt-0.5 text-[11px] tracking-[0.1em] text-white/52">
+                  {LOCAL_RAIN_WORK.subtitle}
+                </p>
+                <p className="mt-2 text-xs leading-6 text-white/74">
+                  {LOCAL_RAIN_WORK.description}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <a
+                  href={LOCAL_RAIN_WORK.playUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="rain-work-play-link"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ead8] px-4 py-1.5 text-xs font-medium tracking-[0.08em] text-[#172028] shadow-sm transition-transform hover:scale-[1.02]"
+                >
+                  <span>在线游玩</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+                </a>
+
+                <a
+                  href={LOCAL_RAIN_WORK.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="rain-work-download-link"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 py-1.5 text-xs tracking-[0.08em] text-[#f2ede2] transition-colors hover:border-white/38 hover:bg-white/16"
+                >
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>客户端下载</span>
+                </a>
+
+                <span className="font-mono text-[10px] tracking-[0.06em] text-white/48">
+                  {LOCAL_RAIN_WORK.platforms}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Bottom floating 3-channel ambient mixer */}

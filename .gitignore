@@ -34,3 +34,4 @@ test-results/
 scratch/
 review_shots*/
 audit_summary*.md
+_game-deploy-staging/

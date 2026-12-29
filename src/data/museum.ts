@@ -6,6 +6,7 @@ import {
   winterMountainMistUrl,
   yingxianPagodaUrl,
 } from '../assets/gallery';
+import { localRainCoverUrl, localRainIconUrl } from '../assets/works';
 
 /**
  * Clean, restrained museum catalog data.
@@ -26,6 +27,33 @@ export const MUSEUM_OWNER = {
   blogUrl: 'https://blog.doki.top',
   blogPostsUrl: 'https://blog.doki.top/posts.json',
 } as const;
+
+export interface MuseumWork {
+  id: string;
+  title: string;
+  subtitle: string;
+  version: string;
+  description: string;
+  coverUrl: string;
+  iconUrl: string;
+  playUrl: string;
+  downloadUrl: string;
+  platforms: string;
+}
+
+export const LOCAL_RAIN_WORK: MuseumWork = {
+  id: 'local-rain-under-dome',
+  title: '天幕下的局部微雨',
+  subtitle: 'Local Drizzle Beneath the Canopy',
+  version: 'v4.0',
+  description:
+    '百合轻日常 · 微气候校园视觉小说。浅海学园岛的天幕之下，只有旧植物园东侧拱窗落着细雨。',
+  coverUrl: localRainCoverUrl,
+  iconUrl: localRainIconUrl,
+  playUrl: 'https://rain.doki.top',
+  downloadUrl: 'https://github.com/wql8787/local-rain-under-dome/releases/tag/v4.0',
+  platforms: 'Win / Mac / Linux / Android',
+};
 
 export interface MuseumTrack {
   id: string;
